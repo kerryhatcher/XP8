@@ -4,22 +4,22 @@ The audio path has a Qualcomm **WCD934x "Tavil"** codec on SLIMbus. It also has 
 
 The side **SecureAudio** connector and the rear **XPand** interface use the same path for remote speaker microphones and accessories.
 
-## Codec — WCD934x
+## Codec: WCD934x
 
 | Item | Value | Confidence |
 |---|---|---|
 | Part | Qualcomm WCD934x ("Tavil") | Stock |
 | Bus | SLIMbus | Stock |
 | Sound card name | `sdm660-tavil-snd-card` | Stock |
-| Variant | Not known: WCD9340 or WCD9341 | — |
+| Variant | Not known: WCD9340 or WCD9341 | None |
 | Stock driver | Only `SND_SOC_WCD934X` is on. The internal `sdm660-snd-card` is off | Stock |
 | Companion | `wcd-spi-v2` node on SPI. The WSA881x SoundWire amplifier nodes are reference-design leftovers | Stock |
 
 The codec connects to the microphones, the headset, and the voice path.
 
-Mainline has a `wcd934x` driver. The driver can operate only after the ADSP and SLIMbus operate. Thus its bring-up milestone is after the milestone for the speaker amplifiers.
+Mainline has a `wcd934x` driver. The driver can operate only after the ADSP and SLIMbus operate. Its bring-up milestone is later than after the milestone for the speaker amplifiers.
 
-## Speaker amplifiers — 2× TFA9890
+## Speaker amplifiers: 2× TFA9890
 
 | Item | Value | Confidence |
 |---|---|---|
