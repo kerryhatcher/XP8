@@ -1,18 +1,17 @@
 # Pin map
 
-This page collects the GPIO assignments known for the XP8800. Unless marked
-otherwise, pins are **TLMM** (the SoC's Top-Level Mode Multiplexer / pinctrl).
+This page lists the known GPIO assignments of the XP8800. Pins are **TLMM** pins (the Top-Level Mode Multiplexer or pinctrl of the SoC), unless the table shows a different type.
 
 ## TLMM pins
 
 | Pin | Function |
 |---|---|
-| 0–3 | Fingerprint SPI (`BLSP1_QUP1`), TrustZone-owned |
+| 0–3 | Fingerprint SPI (`BLSP1_QUP1`), TrustZone-locked |
 | 4 | Side connector UART TX (`BLSP1_UART2`) |
 | 5 | Side connector UART RX |
 | 6 | I²C `c176000` (speaker amplifiers), data |
 | 7 | I²C `c176000`, clock |
-| 8–11 | TrustZone-owned (`BLSP1_QUP3`) |
+| 8–11 | TrustZone-locked (`BLSP1_QUP3`) |
 | 12 | Speaker amplifier reset (active high) |
 | 13 | Display backlight enable |
 | 14 | I²C `c178000` (touch), data |
@@ -38,7 +37,7 @@ otherwise, pins are **TLMM** (the SoC's Top-Level Mode Multiplexer / pinctrl).
 | 72 | Fingerprint IRQ |
 | 74 | Top connector power enable |
 | 75 | SOS key |
-| 76 | PTT key |
+| 76 | Push-to-talk (PTT) key |
 | 113 | Camera / programmable key |
 
 ## PM660 GPIOs
@@ -79,13 +78,11 @@ flowchart TB
   end
 ```
 
-## Critical device-tree constraints
+## Important device-tree constraints
 
-- Carry `gpio-reserved-ranges = <0 4>, <8 4>` so Linux never touches the
-  TrustZone-locked banks.
-- Touch needs **PM660L L3 at 2.8 V** before it answers on I²C.
-- The backlight-enable line (TLMM 13) also appears to feed the capacitive key
-  backlights.
+- Include `gpio-reserved-ranges = <0 4>, <8 4>`. Then Linux does not touch the TrustZone-locked banks.
+- Before the touch controller sends an ACK on I²C, **PM660L L3** must be at 2.8 V.
+- It is possible that the backlight-enable line (TLMM 13) also supplies the capacitive key backlights.
 
 ## Related pages
 
