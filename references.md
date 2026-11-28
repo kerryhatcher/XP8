@@ -1,7 +1,8 @@
 # References
 
-Public sources, upstream projects, and tooling used to build this wiki. Links
-are grouped by topic. Verify anything downloaded before use.
+This page lists the public sources, upstream projects, and tools that we used to make this wiki. The links are in groups by topic.
+
+Examine each downloaded item before you use it.
 
 ## Device and platform
 
@@ -49,7 +50,7 @@ are grouped by topic. Verify anything downloaded before use.
 - Android boot image header format: <https://source.android.com/docs/core/architecture/bootloader/boot-image-header>
 - A/B (seamless) system updates: <https://source.android.com/docs/core/ota/ab>
 
-## Licences cited
+## Licenses cited
 
 - MIT: <https://opensource.org/license/mit>
 - Creative Commons Attribution-ShareAlike 4.0 International: <https://creativecommons.org/licenses/by-sa/4.0/>
