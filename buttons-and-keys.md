@@ -1,9 +1,8 @@
 # Buttons and keys
 
-The XP8800 has **nine physical keys**. Most are ordinary active-low GPIO keys,
-but power and volume-down come from the PM660 PMIC (PON block), and volume-up
-from a PM660L GPIO. The dedicated **PTT** and **SOS** keys are the reason the
-device is interesting as a field handheld.
+The XP8800 has **nine physical keys**. Most are usual active-low GPIO keys. The PM660 PMIC (PON block) gives the power key and the volume-down key. A PM660L GPIO gives the volume-up key.
+
+The dedicated **push-to-talk (PTT)** and **SOS** keys make the device useful as a field handheld.
 
 ## Key map
 
@@ -17,15 +16,13 @@ device is interesting as a field handheld.
 | Back | TLMM 64 | Active low | `0x9e` (`KEY_BACK`) |
 | SOS | TLMM 75 | Active low | `0x94` (`KEY_PROG1`, decimal 148) |
 | PTT | TLMM 76 | Active low | `0x95` (`KEY_PROG2`, decimal 149) |
-| Camera / programmable | TLMM 113 | Active low | `0xd4` (`KEY_CAMERA`; stock uses `0x2fe`) |
+| Camera / programmable | TLMM 113 | Active low | `0xd4` (`KEY_CAMERA`, stock uses `0x2fe`) |
 
-All nine were verified in `evtest` on the reference unit, producing one press
-and one release each. The stock camera code `0x2fe` is a vendor value that maps
-to `KEY_CAMERA` (`0xd4`) in Linux.
+All nine keys were verified in `evtest` on the reference unit. Each key gave one push and one release.
 
-> **Volume keys are inverted relative to Sony SDM630 phones.** On the XP8,
-> volume-up is a PM660L GPIO and volume-down is the PMIC `resin` input. Device
-> trees copied from Sony Xperia XA2 (`sony-pioneer`) will have these swapped.
+The stock camera code `0x2fe` is a vendor value. It maps to `KEY_CAMERA` (`0xd4`) in Linux.
+
+> **The volume keys are the opposite of the volume keys on Sony SDM630 phones.** On the XP8, volume-up is a PM660L GPIO and volume-down is the PMIC `resin` input. Device trees that you copy from the Sony Xperia XA2 (`sony-pioneer`) have these two keys swapped.
 
 ## Key assignments
 
@@ -46,16 +43,14 @@ flowchart TB
   end
 ```
 
-## PTT and SOS semantics
+## PTT and SOS meaning
 
-Both are plain GPIO keys at the hardware level; the meaning is entirely up to
-software:
+At the hardware level, the two keys are plain GPIO keys. Software decides the meaning:
 
-- **PTT** is used as a momentary (hold-to-talk) control. A daemon typically
-  reads `KEY_PROG2` and publishes press/release events.
-- **SOS** is usually a *guarded* action — for example, require a hold of a few
-  seconds before arming and releasing. What SOS actually *does* (call, message,
-  beacon) is a policy decision, not a hardware one.
+- **PTT** is a short-action control (hold to speak). A daemon usually reads `KEY_PROG2` and sends push and release events.
+- **SOS** is usually a *guarded* action. For example, the user must hold the key for some seconds before the system arms and releases the task.
+
+What SOS *does* (voice call, message, beacon) is a policy decision, not a hardware decision.
 
 ## Related pages
 
