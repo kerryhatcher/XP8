@@ -2,8 +2,7 @@
 
 The **Sonim XP8** is a rugged Android smartphone that works with gloves and when wet. It uses the
 Qualcomm **Snapdragon 630 (SDM630)** platform. It has a screw-secured IP68/IP69K shell and a battery that you
-can remove. The market rating of the battery is 4,900 mAh. It also has a full 1080p panel, USB-C, NFC, and a fingerprint reader. Other
-rugged phones seldom have all of these items together.
+can remove. The market rating of the battery is 4,900 mAh. It also has a full 1080p panel, USB-C, NFC, and a fingerprint reader. A small number of other rugged phones have all of these items together.
 
 The phone has dedicated physical keys: **push-to-talk (PTT)**, **SOS**, and programmable buttons.
 These keys make the XP8 a good field device for users who want to change the hardware or software.
@@ -23,7 +22,7 @@ gives a confidence label:
 |---|---|
 | **Unit** | Read from the phone itself. Examples are a chip ID register, a sysfs value, or a working test. |
 | **Stock** | Named by the stock device tree, a stock config file, or a vendor driver or firmware string. It shows what the software was built for. It does not always show what is soldered on. |
-| **Inferred** | Deduced from indirect evidence or general knowledge. Examine it again before you trust it. |
+| **Inferred** | Deduced from indirect evidence or general knowledge. Use it as a lead. Make sure that it is correct. |
 
 > **WARNING:** Make a full backup before you unlock the bootloader or write a partition. Make sure that the backup is correct.
 > These actions can permanently brick the phone. The bootloader-unlock mechanism in this wiki was
