@@ -40,15 +40,30 @@ bun run preview  # serve the built site
   with a relative path, e.g. `![alt](diagrams/memory-map.svg)`. The loader
   rewrites the path to the site base, and the sync script copies the files.
 
-## Deployment
+## Publishing to GitHub Pages
 
-The defaults target GitHub Pages at `https://kerryhatcher.github.io/XP8/`.
-`.github/workflows/pages.yml` builds and deploys on push. To deploy elsewhere,
-override the defaults at build time:
+The workflow at [`.github/workflows/pages.yml`](../.github/workflows/pages.yml)
+builds this site and publishes it to GitHub Pages on every push to `main` that
+changes the root Markdown, `diagrams/`, or `web/`. It can also be run by hand
+from the Actions tab (**Run workflow**).
+
+**One-time setup by the repository owner:** open **Settings → Pages → Build and
+deployment** and set the **Source** to **GitHub Actions**. The workflow then
+publishes to `https://kerryhatcher.github.io/XP8/`.
+
+The workflow pins every action to a commit SHA, runs `bun install
+--frozen-lockfile`, passes the Pages `origin` and `base_path` into the build as
+`SITE_URL`/`BASE_PATH`, and uploads `web/dist` as the Pages artifact.
+
+### Deploying elsewhere
+
+The defaults target GitHub Pages. Override them at build time for another host:
 
 ```bash
 SITE_URL=https://docs.example.com BASE_PATH=/ bun run build
 ```
+
+(`BASE_PATH=/` or an empty value means the site is served from the domain root.)
 
 ## Licence
 

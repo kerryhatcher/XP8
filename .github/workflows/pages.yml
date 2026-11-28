@@ -1,3 +1,12 @@
+# Publishes the Astro documentation site (web/) to GitHub Pages.
+#
+# One-time setup by the repository owner:
+#   Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# After that, every push to main that touches the docs, diagrams, or web/
+# builds the site and deploys it to https://<owner>.github.io/XP8/.
+#
+# Action versions are pinned to commit SHAs; the trailing comment is the tag.
+
 name: Deploy docs site
 
 on:
