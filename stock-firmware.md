@@ -1,6 +1,6 @@
 # Stock firmware
 
-No public GPL kernel source exists for the XP8800. Thus, the **stock firmware is the primary reference** for facts about the hardware. A full EDL dump has all the necessary data. With it, you can extract the device tree, the kernel configuration, the vendor userspace, and the proprietary firmware blobs.
+No public GPL kernel source exists for the XP8800, so the **stock firmware is the primary reference** for facts about the hardware. A full EDL dump has all the necessary data. With it, you can extract the device tree, the kernel configuration, the vendor userspace, and the proprietary firmware blobs.
 
 > WARNING: KEEP THE EXTRACTED VENDOR TREE AND FIRMWARE BLOBS **PRIVATE**. THEY CONTAIN DATA FOR EACH UNIT AND SONIM-PROPRIETARY CODE THAT HAS NO REDISTRIBUTION LICENSE.
 
@@ -65,7 +65,7 @@ linux-mdss-dsi-panel-driver-generator dtb_101.dtb -r vddio -r lab -r ibb
 The generated driver has the same timings, reset sequence, and DCS command tables as the stock tree. But it is a **draft**. Correct these items in it:
 
 - `height_mm` (the stock property name has a spelling error and gives 0)
-- The zero arguments that are not necessary on sleep-out and display-on
+- The extra zero arguments on sleep-out and display-on
 - The compatible string
 - The supply and reset-GPIO references
 
