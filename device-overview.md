@@ -42,7 +42,7 @@ The board device tree identifies the platform with `qcom,msid = <0x13e 0>` (318 
 
 The market rating of the battery is 4,900 mAh (part `BAT-04900-01S`). The stock software profile `2917401_sonim_xp8vk_4950mah` gives a nominal capacity of 4,950 mAh. See [Power and battery](power-and-battery.md).
 
-CPU clock figures differ between sources. The SDM630 hardware supports per-core DVFS. But mainline has no working CPU frequency driver for the stock kernel. No test on the unit confirms the reported clocks.
+The sources give different CPU clock figures. The SDM630 hardware supports per-core DVFS. But mainline has no working CPU frequency driver for the stock kernel. No test on the unit confirms the reported clocks.
 
 ## What makes the XP8 unusual
 
