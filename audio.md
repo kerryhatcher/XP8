@@ -1,9 +1,8 @@
 # Audio
 
-The XP8800's audio path is a Qualcomm **WCD934x "Tavil"** codec on SLIMbus,
-feeding **two NXP TFA9890** Class-D speaker amplifiers over I²C and a tertiary
-MI2S link. The side **SecureAudio** connector and the rear **XPand** interface
-share this path for remote speaker microphones and accessories.
+The audio path has a Qualcomm **WCD934x "Tavil"** codec on SLIMbus. It also has **two NXP TFA9890** Class-D speaker amplifiers on I²C and on a tertiary MI2S link.
+
+The side **SecureAudio** connector and the rear **XPand** interface use the same path for remote speaker microphones and accessories.
 
 ## Codec — WCD934x
 
@@ -12,13 +11,13 @@ share this path for remote speaker microphones and accessories.
 | Part | Qualcomm WCD934x ("Tavil") | Stock |
 | Bus | SLIMbus | Stock |
 | Sound card name | `sdm660-tavil-snd-card` | Stock |
-| Variant | WCD9340 vs WCD9341 not yet distinguished | — |
-| Stock driver | Enabled as `SND_SOC_WCD934X` only; internal `sdm660-snd-card` disabled | Stock |
-| Companion | `wcd-spi-v2` node on SPI; WSA881x SoundWire amplifier nodes are reference leftovers | Stock |
+| Variant | Not known: WCD9340 or WCD9341 | — |
+| Stock driver | Only `SND_SOC_WCD934X` is on. The internal `sdm660-snd-card` is off | Stock |
+| Companion | `wcd-spi-v2` node on SPI. The WSA881x SoundWire amplifier nodes are reference-design leftovers | Stock |
 
-The codec carries the microphones, headset, and voice path. Mainline has a
-`wcd934x` driver, but it needs the ADSP and SLIMbus to be up first, so it is a
-later bring-up milestone than the speaker amplifiers.
+The codec connects to the microphones, the headset, and the voice path.
+
+Mainline has a `wcd934x` driver. The driver can operate only after the ADSP and SLIMbus operate. Thus its bring-up milestone is after the milestone for the speaker amplifiers.
 
 ## Speaker amplifiers — 2× TFA9890
 
@@ -33,13 +32,11 @@ later bring-up milestone than the speaker amplifiers.
 | Tuning file | `/vendor/firmware/tfa98xx.cnt`, patch `TFA9890_N1C3_2_1_1` | Stock |
 | Mainline driver | `tfa989x` (`nxp,tfa9890`) | Unit |
 
-Both chips return the TFA9890 revision value `0x0080` over I²C when reset
-(TLMM 12) is low. Under mainline, a sound card routing MultiMedia1 to the
-tertiary MI2S plays a tone through both amplifiers. The tertiary MI2S pins are
-**LPI GPIO 4–7** (clock, word select, data 0, data 1; playback data on line 1).
+Each chip sends the TFA9890 revision value `0x0080` on I²C when reset (TLMM 12) is low.
 
-The TFA9890 has on-board DSP for speaker protection. Without the vendor tuning
-file, output is functional but not calibrated for the XP8's enclosure.
+In mainline, a sound card that routes MultiMedia1 to the tertiary MI2S sends a tone to the two amplifiers. The tertiary MI2S pins are **LPI GPIO 4–7** (clock, word select, data 0, data 1). Playback data uses line 1.
+
+The TFA9890 has an on-board DSP for speaker protection. Without the vendor tuning file, the output operates but is not calibrated for the XP8 enclosure.
 
 ## Signal path
 
@@ -57,12 +54,8 @@ flowchart LR
 ## Accessory and Bluetooth audio
 
 - **Bluetooth audio** uses the WCN3990 as a SLIMbus slave.
-- **Accessory audio** defines `ptt-headphones` mixer paths in
-  `mixer_paths_tavil.xml` for the side connector, and the WSA881x nodes are
-  reference-design leftovers.
-- **Modem voice-call routing** (modem DSP → SLIMbus → WCD934x → speaker/mic) is
-  a separate, non-trivial ALSA UCM configuration and is not part of basic audio
-  bring-up.
+- **Accessory audio** defines `ptt-headphones` mixer paths in `mixer_paths_tavil.xml` for the side connector. The WSA881x nodes are reference-design leftovers.
+- **Modem voice-call routing** (modem DSP → SLIMbus → WCD934x → speaker/mic) uses a different ALSA UCM configuration that is not simple. It is not part of basic audio bring-up.
 
 ## Related pages
 
