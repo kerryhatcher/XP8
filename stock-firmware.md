@@ -65,7 +65,7 @@ linux-mdss-dsi-panel-driver-generator dtb_101.dtb -r vddio -r lab -r ibb
 The generated driver has the same timings, reset sequence, and DCS command tables as the stock tree. But it is a **draft**. Correct these items in it:
 
 - `height_mm` (the stock property name has a spelling error and gives 0)
-- The extra zero arguments on sleep-out and display-on
+- The zero arguments that the panel does not need on sleep-out and display-on
 - The compatible string
 - The supply and reset-GPIO references
 
