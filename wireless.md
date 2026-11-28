@@ -2,7 +2,7 @@
 
 The XP8800 has a Qualcomm **WCN3990** Wi-Fi/Bluetooth combo and an **SDR660** cellular transceiver. The WLAN MAC of the WCN3990 operates on the modem Hexagon DSP.
 
-The most important fact about this platform is that **Wi-Fi operates only with the modem processor**. Thus a Wi-Fi-only build must also start the modem firmware and the `rmtfs`/`pd-mapper`/`tqftpserv` userspace stack.
+On this platform, **Wi-Fi operates only with the modem processor**. A Wi-Fi-only build must also start the modem firmware and the `rmtfs`/`pd-mapper`/`tqftpserv` userspace stack.
 
 ## WCN3990 (Wi-Fi + Bluetooth)
 
@@ -25,11 +25,11 @@ The Bluetooth controller starts in mainline with `hci_qca`. Wi-Fi does not opera
 
 The WCN3990 firmware needs a board-data file (`bdwlan.*` / `board-2.bin`). The QMI board ID selects the file.
 
-On this unit, the board id reads `0xff`. Thus you must select one of the 26 `bdwlan` candidates in the modem image (or the generic `bdwlan.bin`). All candidates are 19,152 bytes. They have 19 different payloads by SHA-256. This selection is open.
+On this unit, the board id reads `0xff`, so you must select one of the 26 `bdwlan` candidates in the modem image (or the generic `bdwlan.bin`). All candidates are 19,152 bytes. They have 19 different payloads by SHA-256. This selection is open.
 
 ## The modem dependency
 
-On SDM630, `ath10k_snoc` loads its WLAN MAC firmware (`wlanmdsp.mbn`) onto the **modem Hexagon QDSP6** (`qcom_q6v5_mss`). Thus Wi-Fi needs these items:
+On SDM630, `ath10k_snoc` loads its WLAN MAC firmware (`wlanmdsp.mbn`) onto the **modem Hexagon QDSP6** (`qcom_q6v5_mss`). Wi-Fi needs these items:
 
 - `qcom_q6v5_mss` (modem remoteproc) and the SoC `mss` node
 - `qrtr`, `pd-mapper`, and `tqftpserv`
@@ -52,14 +52,14 @@ flowchart LR
 >
 > Refer to [NV partitions and backup](nv-partitions-and-backup.md).
 
-## Cellular — SDR660
+## Cellular: SDR660
 
 | Item | Value | Confidence |
 |---|---|---|
 | Transceiver | Qualcomm SDR660 | Stock |
 | Owner | Modem processor | Stock |
 | Modem firmware | `mba.mbn` + `modem.mdt` (+ segments) | Stock |
-| Front-end parts | Not identified. Not necessary for mainline | — |
+| Front-end parts | Not identified. Not necessary for mainline | None |
 
 The modem processor starts in mainline with the `mba.mbn` and `modem.mdt` of this unit.
 
@@ -89,7 +89,7 @@ You can read these registers: `0x00`, `0x04`, `0x20`, `0x24`, `0x800`, `0xc00`. 
 | Register that stops the system | `0x10` (auxiliary control) |
 | Clock | The a2noc interconnect provider has the clock. A hold on the clock does **not** remove the problem |
 
-Thus, to make Wi-Fi operate, you must change the mainline SMMU driver. The driver must skip the protected accesses for this block.
+To make Wi-Fi operate, you must change the mainline SMMU driver. The driver must skip the protected accesses for this block.
 
 ## Wireless memory reservations
 
