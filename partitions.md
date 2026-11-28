@@ -1,15 +1,12 @@
 # Partitions
 
-The XP8800 uses a **GUID Partition Table (GPT)** on the internal eMMC with an
-A/B (dual-slot) scheme and **no dynamic (super) partitions**. The stock image is
-system-as-root. Two partitions that many Android devices have — `recovery` and
-`dtbo` — are **absent** on this platform, which changes how recovery and custom
-boot images must be handled.
+The XP8800 has a **GUID Partition Table (GPT)** on the internal eMMC. It uses an A/B (dual-slot) scheme and has **no dynamic (super) partitions**. The stock image is system-as-root.
+
+Many Android devices have the `recovery` and `dtbo` partitions. This platform does **not** have these two partitions. Thus, recovery and custom boot images need a different procedure.
 
 ## Partition list
 
-The GPT defines 69 named partitions (plus unallocated space). Names ending in
-`_a`/`_b` are A/B slot pairs.
+The GPT defines 69 named partitions and some unallocated space. Names that end in `_a` or `_b` are A/B slot pairs.
 
 | Group | Partitions |
 |---|---|
@@ -20,13 +17,11 @@ The GPT defines 69 named partitions (plus unallocated space). Names ending in
 | Radio NV / calibration | `modemst1`, `modemst2`, `fsg`, `fsc`, `persist` |
 | Diagnostics / logs | `logdump`, `logfs`, `rawdump`, `ddr`, `ssd`, `sti`, `toolsfv`, `frp`, `reserve0`, `reserve3`, `reserve4`, `reserve5` |
 
-> The five **radio NV/calibration** partitions — `modemst1`, `modemst2`, `fsg`,
-> `fsc`, `persist` — are per-unit and must never be written with another unit's
-> data. See [NV partitions and backup](nv-partitions-and-backup.md).
+> WARNING: DO NOT WRITE DATA FROM ANOTHER UNIT TO THE FIVE **RADIO NV AND CALIBRATION** PARTITIONS (`modemst1`, `modemst2`, `fsg`, `fsc`, `persist`). THE DATA IS DIFFERENT FOR EACH UNIT. See [NV partitions and backup](nv-partitions-and-backup.md).
 
 ## Approximate sizes
 
-From fastboot and GPT inspection:
+These sizes come from fastboot and from an inspection of the GPT:
 
 | Partition | Size |
 |---|---|
@@ -38,7 +33,7 @@ From fastboot and GPT inspection:
 | `modem_a` | ~110 MB |
 | `bluetooth_a` | ~1 MB |
 
-Slot-A inputs are described in the raw-program manifest in 512-byte sectors:
+The raw-program manifest gives the slot-A images in 512-byte sectors:
 
 | Image | Start sector | Sectors |
 |---|---:|---:|
@@ -87,23 +82,15 @@ The stock `boot_a` is an **Android boot header v0** image:
 | Kernel | gzip-compressed ARM64 `Image.gz` |
 | Appended data | 12 Qualcomm DTBs after the gzip stream |
 
-The XP8800's own device tree is the appended `dtb_101.dtb` (SHA-256
-`1a2dced5ec5f26a89d6d46105807435ae2d75e9b94a81007ed3868af08fb2e1e`). Because
-there is **no `dtbo` partition**, the DTB is appended directly after the
-gzip-compressed kernel, not supplied separately.
+The device tree of the XP8800 is the appended `dtb_101.dtb` (SHA-256 `1a2dced5ec5f26a89d6d46105807435ae2d75e9b94a81007ed3868af08fb2e1e`). There is **no `dtbo` partition**. Thus, the DTB comes directly after the gzip-compressed kernel. It is not in its own partition.
 
 ## A/B slot behaviour
 
 - The active slot at the reference inspection was `_a`.
-- A newly written slot starts at a **retry count of 7**. After several failed
-  boots the bootloader marks that slot unbootable and stops in fastboot.
-- **Slot `_b` is not a safe fallback for custom images.** The stock `abl_b` has
-  no `fastboot flash` or `set_active`, and enforces verified boot, so switching
-  to `_b` can trap the phone. Keep `abl_b`/`boot_b` stock and keep a
-  known-good recovery route. See [Boot chain](boot-chain.md) and
-  [Fastboot](fastboot.md).
-- On an unlocked bootloader, a phone stuck in fastboot can usually be recovered
-  with `fastboot set_active a`.
+- A new slot starts with a **retry count of 7**. After some boots that do not succeed, the bootloader marks that slot as unbootable and stops in fastboot.
+- **Slot `_b` is not a safe fallback for custom images.** The stock `abl_b` has no `fastboot flash` or `set_active`. It also enforces verified boot. Thus, a change to `_b` can make the phone a unit that you cannot recover.
+- Keep `abl_b` and `boot_b` stock. Keep a recovery procedure that you know is good. See [Boot chain](boot-chain.md) and [Fastboot](fastboot.md).
+- On an unlocked bootloader, `fastboot set_active a` usually recovers a phone that is stuck in fastboot.
 
 ## Related pages
 
