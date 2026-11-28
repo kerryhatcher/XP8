@@ -3,7 +3,7 @@
 **EDL** (Emergency Download mode) is the low-level recovery protocol of the Qualcomm primary boot
 loader. It is in the **mask ROM**. It shows a USB device ID of `05c6:9008`. It accepts a signed
 **Firehose** programmer that can read and write the eMMC. EDL is in the boot ROM, so you can get to it
-from almost any software state. Thus EDL is the most powerful recovery tool and also the most
+from almost any software state. EDL is the most powerful recovery tool and also the most
 dangerous tool.
 
 > **WARNING:** Use only read-only commands (`printgpt` and partition reads) until you have a verified
