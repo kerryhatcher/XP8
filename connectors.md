@@ -46,7 +46,7 @@ The top connector is a `spidev` in stock. Its **purpose and pinout are not known
 
 The XPand port is the proprietary pogo-pin backpack interface of Sonim on the back of the phone. The side **SecureAudio** port is the threaded accessory connector. The two ports have no public pinout.
 
-The `xpand_port` and `ptt-headphones` mixer paths of the stock software are possible signs of the function of the ports. It is possible that they give power, serial/SPI/GPIO, and audio to accessories such as RSMs.
+The `xpand_port` and `ptt-headphones` mixer paths of the stock software are possible signs of the function of the ports. They possibly give power, serial/SPI/GPIO, and audio to accessories such as RSMs.
 
 ## Interface map
 
