@@ -2,7 +2,7 @@
 
 The XP8800 uses a **Parade / Cypress TrueTouch Gen5** capacitive controller. It uses the HID-over-I²C protocol. The mainline Linux driver `cyttsp5` (`compatible = "cypress,tt21000"`) operates with this protocol.
 
-Thus the controller can operate without custom software, if you follow the power sequence.
+The controller can operate without custom software, if you follow the power sequence.
 
 ## Controller summary
 
