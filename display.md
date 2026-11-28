@@ -1,9 +1,8 @@
 # Display
 
-The XP8800 has a 5.0-inch, 1080 × 1920 IPS LCD driven over a four-lane MIPI DSI
-link in **command mode**. The panel is a Japan Display Inc. (JDI) module with an
-**NT35696** controller. It is the only panel the stock software default-selects,
-though the boot loader also carries entries for other reference panels.
+The XP8800 has a 5.0-inch, 1080 × 1920 IPS LCD. A four-lane MIPI DSI link in **command mode** operates the panel.
+
+The panel is a Japan Display Inc. (JDI) module with an **NT35696** controller. It is the only panel that the stock software selects by default. The boot loader also contains entries for other reference panels.
 
 ## Panel summary
 
@@ -11,11 +10,11 @@ though the boot loader also carries entries for other reference panels.
 |---|---|---|
 | Manufacturer / controller | JDI / Novatek NT35696 | Stock |
 | Resolution | 1080 × 1920, 24 bpp | Unit |
-| Size | 5.0 in (stock gives 61 × 110 mm active area) | Stock |
+| Size | 5.0 in (stock gives a 61 × 110 mm active area) | Stock |
 | Mode | DSI command mode, RGB888, four lanes, 60 Hz | Stock |
 | Stock DT node | `qcom,mdss_dsi_nt35696_jdi_fhd_cmd` (DSI0 default) | Stock |
 | Bootloader entry | `nt35696_jdi_1080p_cmd`, XML name `A432A-JD35696` | Stock |
-| Physical panel proof | Not yet obtained from the glass itself; the boot loader also lists Truly NT35695b, HX8399, and RM67195 entries | — |
+| Physical panel proof | Not found on the glass. The boot loader also lists Truly NT35695b, HX8399, and RM67195 entries | — |
 
 ## Timings and signals
 
@@ -30,10 +29,9 @@ though the boot loader also carries entries for other reference panels.
 | I/O and analog supplies | PM660L LDOs |
 | Bias rails | PM660L **LCDB** block at `0xec00`: `lcdb_ldo` and `lcdb_ncp`, 4.0–6.0 V |
 
-The stock tree leaves the LAB/IBB bias block disabled; the panel bias comes from
-the **LCDB** block instead. This matters for mainline bring-up because there is
-no upstream LCDB driver — a common workaround is a fixed regulator that relies
-on the boot loader having already enabled the rails.
+The stock tree keeps the LAB/IBB bias block off. The panel bias comes from the **LCDB** block.
+
+This is important for mainline bring-up because no upstream LCDB driver exists. A usual workaround is a fixed regulator. It uses the rails that the boot loader turned on.
 
 ## Signal path
 
@@ -49,9 +47,7 @@ flowchart LR
 
 ## Stock DCS command sequences
 
-Decoded from the stock JDI device-tree node. The first column is the DSI packet
-type in hex. Payloads include the command byte and the stock table's trailing
-zero. Delays are milliseconds.
+This data comes from the stock JDI device-tree node. The first column is the DSI packet type in hex. The payloads include the command byte and the trailing zero of the stock table. Delays are in milliseconds.
 
 **Display on (LP mode):**
 
@@ -74,31 +70,26 @@ zero. Delays are milliseconds.
 | `05` | 2 | `28 00` |
 | `05` | 121 | `10 00` |
 
-A panel driver can be generated from these tables with the
-`linux-mdss-dsi-panel-driver-generator` tool (see
-[Reverse-engineering notes](reverse-engineering-notes.md)). The generated draft
-reproduces the timings and reset sequence but needs its `height_mm` (the stock
-property name is misspelled and yields 0), the stray zero arguments, the
-compatible string, and the supply/reset references fixed before use.
+You can make a panel driver from these tables with the `linux-mdss-dsi-panel-driver-generator` tool (refer to [Reverse-engineering notes](reverse-engineering-notes.md)). The generated draft has the correct timings and reset sequence.
+
+Before you use the draft, correct these items:
+
+- `height_mm` (the stock property name is misspelled and gives 0)
+- the stray zero arguments
+- the compatible string
+- the supply and reset references
 
 ## Mainline status
 
-There is **no dedicated upstream NT35696 panel driver**. A panel driver must be
-written (or generated and cleaned up) and wired into the `drm/msm` DSI node.
-When the panel runs natively, the boot loader's simple framebuffer is replaced by
-the real display pipeline; until then, `simpledrm` on the boot loader's splash
-framebuffer is enough for console output.
+There is **no dedicated upstream NT35696 panel driver**. You must write a panel driver (or make one with the generator tool and clean it up). Then connect it to the `drm/msm` DSI node.
+
+When the panel operates natively, the display pipeline of the kernel replaces the simple framebuffer of the boot loader. Until then, `simpledrm` on the splash framebuffer of the boot loader is sufficient for console output.
 
 ### Known mainline pitfalls
 
-- The display pipeline depends on interconnect bandwidth, RPM power-domain
-  levels, and multimedia SMMU clocks. If these are dropped at `sync_state`
-  (typically ~10 s after boot), the panel goes dark. The `simple-framebuffer`
-  node must hold them explicitly.
-- Each blank cycle can log a `wait_for_idle` timeout from the command-mode
-  encoder even though the panel wakes correctly.
-- The capacitive key backlights appear to be fed by TLMM 13 (the backlight
-  enable line), so they light whenever the panel does.
+- The display pipeline uses interconnect bandwidth, RPM power-domain levels, and multimedia SMMU clocks. If the kernel releases these at `sync_state` (usually about 10 s after boot), the panel goes dark. The `simple-framebuffer` node must hold them explicitly.
+- Each blank cycle can cause a `wait_for_idle` timeout in the log from the command-mode encoder. The panel wakes correctly.
+- It is possible that TLMM 13 (the backlight enable line) supplies the capacitive key backlights. Thus they come on when the panel comes on.
 
 ## Related pages
 
