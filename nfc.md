@@ -2,7 +2,7 @@
 
 The XP8800 has an **NXP NCI 1.0** NFC controller on I²C. It has a dedicated secure-element (eSE) power line.
 
-The controller operates with the standard NCI reset and init sequence. Thus the mainline `nxp-nci` I²C driver is a realistic path. Nobody has read a tag. The clock-request line is not fully described.
+The controller operates with the standard NCI reset and init sequence. The mainline `nxp-nci` I²C driver is a realistic path. Nobody has read a tag. The clock-request line is not fully described.
 
 ## Controller summary
 
@@ -48,7 +48,7 @@ flowchart LR
 
 ## Secure element
 
-The controller has an eSE power line (TLMM 48). The stock image contains an `eseservice` trusted app. Thus the NFC subsystem is a route to a secure element on TrustZone. No code has used it.
+The controller has an eSE power line (TLMM 48). The stock image contains an `eseservice` trusted app. The NFC subsystem is a route to a secure element on TrustZone. No code has used it.
 
 ## Regulatory note
 
