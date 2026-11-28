@@ -2,7 +2,7 @@
 
 The XP8800 has a **GUID Partition Table (GPT)** on the internal eMMC. It uses an A/B (dual-slot) scheme and has **no dynamic (super) partitions**. The stock image is system-as-root.
 
-Many Android devices have the `recovery` and `dtbo` partitions. This platform does **not** have these two partitions. Thus, recovery and custom boot images need a different procedure.
+Many Android devices have the `recovery` and `dtbo` partitions. This platform does **not** have these two partitions. Recovery and custom boot images need a different procedure.
 
 ## Partition list
 
@@ -82,13 +82,13 @@ The stock `boot_a` is an **Android boot header v0** image:
 | Kernel | gzip-compressed ARM64 `Image.gz` |
 | Appended data | 12 Qualcomm DTBs after the gzip stream |
 
-The device tree of the XP8800 is the appended `dtb_101.dtb` (SHA-256 `1a2dced5ec5f26a89d6d46105807435ae2d75e9b94a81007ed3868af08fb2e1e`). There is **no `dtbo` partition**. Thus, the DTB comes directly after the gzip-compressed kernel. It is not in its own partition.
+The device tree of the XP8800 is the appended `dtb_101.dtb` (SHA-256 `1a2dced5ec5f26a89d6d46105807435ae2d75e9b94a81007ed3868af08fb2e1e`). There is **no `dtbo` partition**, so the DTB comes directly after the gzip-compressed kernel. It is not in its own partition.
 
 ## A/B slot behaviour
 
 - The active slot at the reference inspection was `_a`.
 - A new slot starts with a **retry count of 7**. After some boots that do not succeed, the bootloader marks that slot as unbootable and stops in fastboot.
-- **Slot `_b` is not a safe fallback for custom images.** The stock `abl_b` has no `fastboot flash` or `set_active`. It also enforces verified boot. Thus, a change to `_b` can make the phone a unit that you cannot recover.
+- **Slot `_b` is not a safe fallback for custom images.** The stock `abl_b` has no `fastboot flash` or `set_active`. It also enforces verified boot. A change to `_b` can make the phone impossible to recover.
 - Keep `abl_b` and `boot_b` stock. Keep a recovery procedure that you know is good. See [Boot chain](boot-chain.md) and [Fastboot](fastboot.md).
 - On an unlocked bootloader, `fastboot set_active a` usually recovers a phone that is stuck in fastboot.
 
