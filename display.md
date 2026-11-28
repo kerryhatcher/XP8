@@ -75,7 +75,7 @@ You can make a panel driver from these tables with the `linux-mdss-dsi-panel-dri
 Before you use the draft, correct these items:
 
 - `height_mm` (the stock property name is misspelled and gives 0)
-- the stray zero arguments
+- the extra zero arguments
 - the compatible string
 - the supply and reset references
 
@@ -89,7 +89,7 @@ When the panel operates natively, the display pipeline of the kernel replaces th
 
 - The display pipeline uses interconnect bandwidth, RPM power-domain levels, and multimedia SMMU clocks. If the kernel releases these at `sync_state` (usually about 10 s after boot), the panel goes dark. The `simple-framebuffer` node must hold them explicitly.
 - Each blank cycle can cause a `wait_for_idle` timeout in the log from the command-mode encoder. The panel wakes correctly.
-- It is possible that TLMM 13 (the backlight enable line) supplies the capacitive key backlights. Thus they come on when the panel comes on.
+- TLMM 13 (the backlight enable line) possibly supplies the capacitive key backlights. They then come on when the panel comes on.
 
 ## Related pages
 
