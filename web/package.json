@@ -1,0 +1,26 @@
+{
+  "name": "xp8-web",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "sync": "bun run scripts/sync-diagrams.mjs",
+    "dev": "bun run sync && astro dev",
+    "start": "bun run sync && astro dev",
+    "build": "bun run sync && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.13",
+    "astro-mermaid": "^2.2.1",
+    "mermaid": "^11.4.1",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}
