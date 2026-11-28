@@ -40,7 +40,7 @@ flowchart LR
 | Stock stack | `CONFIG_GOODIX_FINGERPRINT`, `gx_fpd`, `gxfingerprint.default.so`, `goodixfp` trusted app | Stock |
 | Mainline | No path. The TEE holds the sensor. | — |
 
-TrustZone owns the bus, and the `goodixfp` trusted application operates it. Thus, mainline has no path to the sensor. Carrier documentation describes fingerprint enrolment on the XP8. This agrees with the enabled device tree node.
+TrustZone owns the bus, and the `goodixfp` trusted application operates it. Mainline has no path to the sensor. Carrier documentation describes fingerprint enrolment on the XP8. This agrees with the enabled device tree node.
 
 ## Secure element
 
