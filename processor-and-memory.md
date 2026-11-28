@@ -1,9 +1,8 @@
 # Processor, PMICs, and memory
 
-The XP8800 is a Qualcomm **SDM630** design with the **PM660** and **PM660L**
-power-management ICs and a standard Snapdragon 6-series memory/storage layout.
-This page records the silicon identities, the storage devices, and the firmware
-versions the platform reports.
+The XP8800 uses a Qualcomm **SDM630** SoC. It has the **PM660** and **PM660L** power-management ICs and a standard Snapdragon 6-series memory and storage layout.
+
+This page gives the silicon identities, the storage devices, and the firmware versions that the platform reports.
 
 ## SoC — Snapdragon 630
 
@@ -17,22 +16,16 @@ versions the platform reports.
 | Linux `machine` | Qualcomm Technologies, Inc. SDM 630 PM660 + PM660L MTP | Unit |
 | Secure boot | Qualcomm PBL → XBL → ABL chain with signed images | High |
 
-The SDM630 shares a device-tree family (`sdm630.dtsi`) with the closely related
-SDM636 and SDM660. A great deal of the SoC (clocks, pinctrl, interconnects,
-UART/I²C/SPI, SPMI, storage, USB, remoteproc, GPU) is supported upstream. See
-[Mainline Linux](mainline-linux.md) for the per-block status.
+The SDM630 has the same device-tree family (`sdm630.dtsi`) as the related SDM636 and SDM660. Upstream supports much of the SoC. This includes clocks, pinctrl, interconnects, UART, I²C, SPI, SPMI, storage, USB, remoteproc, and GPU. See [Mainline Linux](mainline-linux.md) for the status of each block.
 
 ## Power-management ICs
 
 | PMIC | Die revision | Role | Confidence |
 |---|---|---|---|
-| PM660 | 1.1 | Primary PMIC: PON (power/reset keys), RTC, ADC, SMB2 charger, FG fuel gauge, PD PHY, GPIOs, haptics, regulators | Unit |
-| PM660L | 2.0 | Companion PMIC: additional LDOs, WLED backlight, RGB LED, flash/torch channels, LCDB panel-bias block, GPIOs | Unit |
+| PM660 | 1.1 | Primary PMIC with PON (power and reset keys), RTC, ADC, SMB2 charger, FG fuel gauge, PD PHY, GPIOs, haptics, and regulators | Unit |
+| PM660L | 2.0 | Companion PMIC with more LDOs, WLED backlight, RGB LED, flash and torch channels, LCDB panel-bias block, and GPIOs | Unit |
 
-PM660 and PM660L are on the SPMI bus, which is the shared control bus for the
-PMICs. They supply the SoC, storage, display, touch, and most peripherals. Their
-regulators and GPIOs appear throughout the [Pin map](pin-map.md) and
-[Power and battery](power-and-battery.md) pages.
+PM660 and PM660L are on the SPMI bus. The SPMI bus is the shared control bus for the PMICs. The PMICs supply power to the SoC, storage, display, touch, and most peripherals. The [Pin map](pin-map.md) and [Power and battery](power-and-battery.md) pages show their regulators and GPIOs.
 
 ## RAM
 
@@ -41,12 +34,9 @@ regulators and GPIOs appear throughout the [Pin map](pin-map.md) and
 | Class | 4 GB (LPDDR4/LPDDR4X class) |
 | Reported at boot | 4,166,400 kB |
 | `MemTotal` | 3,691,992 kB |
-| Vendor | Unknown; the FCC internal photos are the best remaining lead |
+| Vendor | Unknown. The FCC internal photos are the best source of information. |
 
-Two physical DRAM banks are visible to the bootloader: bank 0 at
-`0x80000000` (2 GiB) and bank 1 at `0x100000000` (~2 GiB). The split matters
-for bootloaders that allocate buffers in high memory. See
-[Memory map](memory-map.md).
+The bootloader can see two physical DRAM banks. Bank 0 is at `0x80000000` (2 GiB). Bank 1 is at `0x100000000` (~2 GiB). The two banks are important for bootloaders that put buffers in high memory. See [Memory map](memory-map.md).
 
 ## eMMC
 
@@ -59,24 +49,20 @@ for bootloaders that allocate buffers in high memory. See
 | Capacity | 58.2 GiB (~64 GB class) | Unit |
 | Date | 10/2017 | Unit |
 | Interface | HS400 enhanced strobe | Unit |
-| Health | Life-time estimates `0x01`/`0x01`, pre-EOL `0x01` (healthiest band) | Unit |
-| Likely order code | Samsung `KLMCG2UCTA-B041` (unconfirmed against the package) | Inferred |
+| Health | Life-time estimates `0x01` and `0x01`, pre-EOL `0x01` (the best band) | Unit |
+| Likely order code | Samsung `KLMCG2UCTA-B041` (no check against the package) | Inferred |
 
-The eMMC has two boot areas (`mmcblk1boot0`, `mmcblk1boot1`) in addition to the
-main user area (`mmcblk1`), partitioned by a GPT. In a Linux boot it enumerates
-as `mmcblk1`; in U-Boot it is `mmc1`. See [Partitions](partitions.md).
+The eMMC has two boot areas (`mmcblk1boot0` and `mmcblk1boot1`) and a main user area (`mmcblk1`). A GPT divides the main user area into partitions. In a Linux boot, the eMMC is `mmcblk1`. In U-Boot, it is `mmc1`. See [Partitions](partitions.md).
 
 ## microSD
 
 | Field | Value | Confidence |
 |---|---|---|
 | Controller | `sdhci@c084000`, UHS-I SDR104 | Unit |
-| Card detect | **None** — the stock tree marks the slot `qcom,nonhotplug` under the bolted battery door | Stock |
-| Mainline fix | Use `non-removable;` instead of a card-detect GPIO | Unit |
+| Card detect | **None**. The stock tree marks the slot `qcom,nonhotplug` under the bolted battery door. | Stock |
+| Mainline fix | Use `non-removable;` in place of a card-detect GPIO | Unit |
 
-Because there is no card-detect line, a mainline device tree must declare the
-microSD slot non-removable. It then enumerates as `mmcblk2` in Linux and
-`mmc2` in U-Boot.
+There is no card-detect line. Thus, a mainline device tree must mark the microSD slot as non-removable. The slot is then `mmcblk2` in Linux and `mmc2` in U-Boot.
 
 ## Boot firmware versions
 
@@ -101,8 +87,6 @@ flowchart LR
 
 ## Notes for porting
 
-- The LPDDR4 vendor is unidentified. If a board file or timing table is ever
-  needed, the FCC internal photos are the place to look.
-- The eMMC order code is assumed; the package marking would confirm it.
-- The microSD controller is one of the earliest storage devices to probe under
-  mainline and is a good early bring-up target.
+- The LPDDR4 vendor is not known. If a board file or timing table is necessary, look at the FCC internal photos.
+- The eMMC order code is an assumption. The marking on the package can make sure that it is correct.
+- The microSD controller is one of the first storage devices that mainline probes. It is a good target for the first bring-up.
