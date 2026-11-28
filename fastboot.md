@@ -1,13 +1,12 @@
 # Fastboot
 
-Fastboot is provided by the **ABL** (Android Boot Loader). The stock Android 10
-ABL exposes only flashing/query basics; the **AT&T 8.1 userdebug ABL** adds the
-`flashing` subcommands needed to change the lock state. This page documents the
-command set and the quirks observed on the XP8800.
+The **ABL** (Android Boot Loader) supplies fastboot. The stock Android 10 ABL has only basic flashing
+and query commands. The **AT&T 8.1 userdebug ABL** adds the `flashing` subcommands that change the
+lock state. This page describes the command set and the quirks seen on the XP8800.
 
 ## Command table
 
-The ABL registers its commands from a fixed table. Observed commands:
+The ABL registers its commands from a fixed table. These are the commands that were seen:
 
 | Command | Purpose |
 |---|---|
@@ -16,43 +15,47 @@ The ABL registers its commands from a fixed table. Observed commands:
 | `set_active` | Select the active A/B slot |
 | `getvar:` | Read a variable |
 | `download:` | Bulk-download a payload |
-| `continue` | Resume boot |
+| `continue` | Continue the boot |
 | `reboot-bootloader` | Reboot back to the boot loader |
-| `flashing get_unlock_ability` | Print whether unlock is permitted |
+| `flashing get_unlock_ability` | Print if unlock is permitted |
 | `flashing unlock` | Unlock the boot loader |
-| `flashing lock` | Re-lock the boot loader |
+| `flashing lock` | Lock the boot loader again |
 | `flashing unlock_critical` | Unlock critical partitions |
-| `flashing lock_critical` | Re-lock critical partitions |
-| `oem device-info` | Print lock/verity state |
-| `oem select-display-panel` | Choose a boot splash panel |
+| `flashing lock_critical` | Lock critical partitions again |
+| `oem device-info` | Print the lock and verity state |
+| `oem select-display-panel` | Select a boot splash panel |
 | `oem enable-charger-screen` / `oem disable-charger-screen` | Charger UI |
 | `oem off-mode-charge` | Charge while "off" |
 
-A **critical-partition list** is also registered (`devcfg frp cdt cmnlib
-cmnlib64 keymaster mdtp …`); the `*_critical` commands operate on those.
+> **WARNING:** Make a verified backup before you use `flash:`, `erase:`, or the `flashing` commands.
+> These commands change partitions or the lock state. An incorrect partition can hard-brick the phone. Do
+> not write `modemst1`, `modemst2`, `fsg`, `fsc`, or `persist`. See
+> [NV partitions and backup](nv-partitions-and-backup.md).
+
+The ABL also registers a **critical-partition list** (`devcfg frp cdt cmnlib cmnlib64 keymaster mdtp …`).
+The `*_critical` commands operate on those partitions.
 
 ## Lock state
 
-- `get_unlock_ability` reads the **last byte of the `frp` partition**
-  (offset 524287). See [Bootloader unlock](bootloader-unlock.md).
-- `unlocked`, `unlock_critical`, and verity state are read from ABL variables
-  and printed by `oem device-info`.
-- The stock ABL does **not** implement `get_unlock_ability`; it returns
-  `unknown command`.
+- `get_unlock_ability` reads the **last byte of the `frp` partition** (offset 524287). See
+  [Bootloader unlock](bootloader-unlock.md).
+- The ABL variables hold `unlocked`, `unlock_critical`, and the verity state. `oem device-info` prints
+  them.
+- The stock ABL does **not** have `get_unlock_ability`. It returns `unknown command`.
 
 ## A/B slots
 
 | Item | Value |
 |---|---|
 | Active slot | `_a` at inspection |
-| Retry count for a freshly written slot | 7 |
-| Failed-boot behaviour | Slot marked unbootable; phone stops in fastboot |
+| Retry count for a slot that was just written | 7 |
+| Failed-boot behavior | The slot is marked unbootable. The phone stops in fastboot |
 | Recovery on an unlocked boot loader | `fastboot set_active a` |
-| `_b` caution | Stock `abl_b` has no `flash`/`set_active`; do not switch to it with a custom image |
+| `_b` caution | Stock `abl_b` has no `flash` or `set_active`. Do not switch to it with a custom image |
 
 ## Variables
 
-Read one variable per call. Common `getvar` values:
+Read one variable in each call. These are the common `getvar` values:
 
 | Variable | Meaning |
 |---|---|
@@ -62,23 +65,25 @@ Read one variable per call. Common `getvar` values:
 | `product` | `sdm630` |
 | `kernel` | `uefi` |
 | `variant` | `SDM EMMC` |
-| `max-download-size` | ~768 MB on this platform |
-| `version-bootloader` | May be blank on Sonim ABL |
+| `max-download-size` | About 768 MB on this platform |
+| `version-bootloader` | Can be blank on the Sonim ABL |
 | `partition-size:<name>` | Size of a partition |
 
-> **Never run `fastboot getvar all`.** On this ABL it can return
-> `unknown command` or stall the USB endpoint. Query single variables.
+> **WARNING:** Do not use `fastboot getvar all`. On this ABL, it can return `unknown command` or stop
+> the USB endpoint. Query single variables.
 
 ## Write timing
 
-After any `fastboot flash`, wait:
+After each `fastboot flash`, wait this number of seconds before the next command:
 
 ```
 (bytes / 15_000_000) + 5 seconds
 ```
 
-before the next command. The ABL acknowledges the write immediately and keeps
-writing eMMC at roughly 15 MB/s.
+The ABL acknowledges the write immediately. It keeps writing to the eMMC at approximately 15 MB/s.
+
+> **CAUTION:** Do not send the next command before the wait time ends. The ABL can continue to write to the
+> eMMC.
 
 ## Example session
 
@@ -89,6 +94,9 @@ fastboot oem device-info
 fastboot flashing get_unlock_ability
 fastboot flashing unlock
 ```
+
+> **WARNING:** Do not use `fastboot flashing unlock` if you did not make a verified backup. The command
+> wipes `userdata`.
 
 ## Related pages
 
