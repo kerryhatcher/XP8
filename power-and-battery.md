@@ -84,7 +84,7 @@ These results come from the reference unit:
 Open items:
 
 1. Charge at full current from a wall charger and from the pogo pins.
-2. **No CPU frequency scaling.** The mainline baseline has no SDM630 driver. Thus nothing can use the thermal passive trips that are below the 110 °C critical shutdown. Idle-injection cooling can replace throttling, but it does not give the power saving.
+2. **No CPU frequency scaling.** The mainline baseline has no SDM630 driver, so nothing can use the thermal passive trips that are below the 110 °C critical shutdown. Idle-injection cooling can replace throttling, but it does not give the power saving.
 3. Deep sleep (find what keeps the SoC awake).
 
 ## Related pages
