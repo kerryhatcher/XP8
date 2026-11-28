@@ -70,7 +70,7 @@ During bring-up, a usual safe procedure is to chainload a custom boot loader in 
 
 - The active slot at the inspection was `_a`.
 - A new slot starts with retry count **7**. After some boots that do not succeed, the bootloader marks the slot as unbootable and stops in fastboot. On an unlocked bootloader, `fastboot set_active a` recovers the phone.
-- **Keep `abl_b` and `boot_b` stock.** The stock ABL on `_b` has no `flash` and no `set_active`. A change to `_b` can make the phone impossible to recover.
+- **Keep `abl_b` and `boot_b` stock.** The stock ABL on `_b` has no `flash` and no `set_active`. A change to `_b` can brick the phone.
 - If `abl_a` is corrupt, or XBL does not accept it, **XBL does not use `abl_b`**. Write the stock `abl_a` again with EDL.
 
 ## Fastboot hygiene
