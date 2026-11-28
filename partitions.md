@@ -88,7 +88,7 @@ The device tree of the XP8800 is the appended `dtb_101.dtb` (SHA-256 `1a2dced5ec
 
 - The active slot at the reference inspection was `_a`.
 - A new slot starts with a **retry count of 7**. After some boots that do not succeed, the bootloader marks that slot as unbootable and stops in fastboot.
-- **Slot `_b` is not a safe fallback for custom images.** The stock `abl_b` has no `fastboot flash` or `set_active`. It also enforces verified boot. A change to `_b` can make the phone impossible to recover.
+- **Slot `_b` is not a safe fallback for custom images.** The stock `abl_b` has no `fastboot flash` or `set_active`. It also enforces verified boot. A change to `_b` can brick the phone.
 - Keep `abl_b` and `boot_b` stock. Keep a recovery procedure that you know is good. See [Boot chain](boot-chain.md) and [Fastboot](fastboot.md).
 - On an unlocked bootloader, `fastboot set_active a` usually recovers a phone that is stuck in fastboot.
 
