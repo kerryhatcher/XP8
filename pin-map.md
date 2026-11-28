@@ -82,7 +82,7 @@ flowchart TB
 
 - Include `gpio-reserved-ranges = <0 4>, <8 4>`. Then Linux does not touch the TrustZone-locked banks.
 - Before the touch controller sends an ACK on I²C, **PM660L L3** must be at 2.8 V.
-- It is possible that the backlight-enable line (TLMM 13) also supplies the capacitive key backlights.
+- The backlight-enable line (TLMM 13) possibly also supplies the capacitive key backlights.
 
 ## Related pages
 
