@@ -75,7 +75,7 @@ You can make a panel driver from these tables with the `linux-mdss-dsi-panel-dri
 Before you use the draft, correct these items:
 
 - `height_mm` (the stock property name is misspelled and gives 0)
-- the extra zero arguments
+- the zero arguments that the panel does not need
 - the compatible string
 - the supply and reset references
 
