@@ -1,9 +1,8 @@
 # Boot chain
 
-The XP8800 follows the standard Qualcomm SDM630 boot flow: the primary boot
-loader (PBL) in mask ROM brings up the XBL/UEFI firmware, which runs the
-Android Boot Loader (ABL). The **ABL is an AArch64 UEFI application** that
-loads either an Android `boot.img` or a UEFI/bootable payload.
+The XP8800 uses the standard Qualcomm SDM630 boot flow. The primary boot loader (PBL) in mask ROM starts the XBL/UEFI firmware. The XBL/UEFI firmware then starts the Android Boot Loader (ABL).
+
+The **ABL is an AArch64 UEFI application**. It loads an Android `boot.img` or a UEFI payload that can start.
 
 ## Stages
 
@@ -28,10 +27,7 @@ flowchart TB
 
 ## ABL is UEFI, not a raw ELF
 
-The `abl_a` partition on disk is an ELF32 ARM container, but the real boot
-loader inside it is a **PE32+ EFI application for AArch64** wrapped in an
-**EFI Firmware Volume** with an LZMA payload. The PE debug path reveals its
-origin:
+The `abl_a` partition on disk is an ELF32 ARM container. But the real boot loader in it is a **PE32+ EFI application for AArch64**. An **EFI Firmware Volume** with an LZMA payload holds it. The PE debug path shows where it comes from:
 
 ```
 .../out/target/product/XP8812/obj/ABL_OBJ/Build/DEBUG_CLANG35/AARCH64/
@@ -40,13 +36,9 @@ QcomModulePkg/Application/LinuxLoader/LinuxLoader/DEBUG/LinuxLoader.dll
 
 Consequences:
 
-- The ABL is a UEFI `LinuxLoader` implementation, so it understands an Android
-  `boot.img` and can also run UEFI payloads such as U-Boot.
-- **There is no `dtbo` partition.** The device tree must be **appended directly
-  after** the gzip-compressed kernel inside the `boot.img`, not supplied as a
-  separate partition.
-- When unlocked, the ABL logs *"Device is unlocked, Skipping boot verification"*
-  and relaxes AVB.
+- The ABL is a UEFI `LinuxLoader`. Thus, it reads an Android `boot.img`. It can also start UEFI payloads such as U-Boot.
+- **There is no `dtbo` partition.** Put the device tree **directly after** the gzip-compressed kernel in the `boot.img`. Do not put it in its own partition.
+- When the bootloader is unlocked, the ABL records *"Device is unlocked, Skipping boot verification"*. It then makes AVB less strict.
 
 ## Android boot-image format
 
@@ -58,43 +50,36 @@ Consequences:
 | Ramdisk offset | `0x01000000` |
 | Tags offset | `0x00000100` |
 | Kernel | gzip `Image.gz` (ARM64) |
-| Appended | the DTB catalog, ending with the board's `dtb_101.dtb` |
+| Appended | The DTB catalog. The last DTB is `dtb_101.dtb` for the board. |
 
-A custom boot image for this device is normally built as:
+Usually, you make a custom boot image for this device as follows:
 
 ```
 u-boot-nodtb.bin.gz  ++  sdm630-sonim-xp8.dtb   →  boot.img
 ```
 
-with an empty ramdisk, 4096-byte pages, and the kernel offset above — verified
-against the stock `boot.img` header.
+Use an empty ramdisk, 4096-byte pages, and the kernel offset above. These values agree with the stock `boot.img` header.
 
 ## Installing a custom boot loader
 
-A common non-destructive route during bring-up is to chainload a custom
-boot loader in RAM first, then commit it to `boot_a` only after it boots
-reliably. `fastboot boot` of a small (~640 KiB) U-Boot image has been observed
-to work on this platform, even though multi-megabyte TWRP images reportedly
-hang while sending.
+During bring-up, a usual safe procedure is to chainload a custom boot loader in RAM first. Write it to `boot_a` only after it boots reliably.
+
+`fastboot boot` of a small (~640 KiB) U-Boot image operates on this platform. Reports say that multi-megabyte TWRP images hang while the host sends them.
 
 ## Slot behaviour and recovery
 
-- Active slot at inspection: `_a`.
-- A newly written slot starts at retry count **7**; repeated failed boots mark
-  it unbootable and stop in fastboot. `fastboot set_active a` recovers an
-  unlocked bootloader.
-- **Keep `abl_b`/`boot_b` stock.** The stock ABL on `_b` has no `flash` or
-  `set_active`, so switching to it traps the phone.
-- If `abl_a` is rejected or corrupted, **XBL does not fail over to `abl_b`** —
-  write stock `abl_a` back over EDL.
+- The active slot at the inspection was `_a`.
+- A new slot starts with retry count **7**. After some boots that do not succeed, the bootloader marks the slot as unbootable and stops in fastboot. On an unlocked bootloader, `fastboot set_active a` recovers the phone.
+- **Keep `abl_b` and `boot_b` stock.** The stock ABL on `_b` has no `flash` and no `set_active`. Thus, a change to `_b` can make the phone a unit that you cannot recover.
+- If `abl_a` is corrupt, or XBL does not accept it, **XBL does not use `abl_b`**. Write the stock `abl_a` again with EDL.
 
 ## Fastboot hygiene
 
-Query **one variable per call** (`getvar unlocked`, `getvar current-slot`).
-Never run `getvar all`: it can return `unknown command` or stall the USB
-endpoint. After a fastboot write, wait `(bytes / 15_000_000) + 5` seconds
-before the next command, because the ABL acknowledges immediately while it
-continues writing eMMC at roughly 15 MB/s.
+Query **one variable in each command** (`getvar unlocked`, `getvar current-slot`).
+
+WARNING: DO NOT RUN `getvar all`. IT CAN RETURN `unknown command` OR STOP THE USB ENDPOINT.
+
+After a fastboot write, wait `(bytes / 15_000_000) + 5` seconds before the next command. The ABL sends its acknowledgment immediately. But it continues to write to the eMMC at 15 MB/s (approximately).
 
 ## Related pages
 
