@@ -4,7 +4,7 @@ The XP8800 uses a Qualcomm **SDM630** SoC. It has the **PM660** and **PM660L** p
 
 This page gives the silicon identities, the storage devices, and the firmware versions that the platform reports.
 
-## SoC — Snapdragon 630
+## SoC: Snapdragon 630
 
 | Field | Value | Confidence |
 |---|---|---|
@@ -62,7 +62,7 @@ The eMMC has two boot areas (`mmcblk1boot0` and `mmcblk1boot1`) and a main user 
 | Card detect | **None**. The stock tree marks the slot `qcom,nonhotplug` under the bolted battery door. | Stock |
 | Mainline fix | Use `non-removable;` in place of a card-detect GPIO | Unit |
 
-There is no card-detect line. Thus, a mainline device tree must mark the microSD slot as non-removable. The slot is then `mmcblk2` in Linux and `mmc2` in U-Boot.
+There is no card-detect line, so a mainline device tree must mark the microSD slot as non-removable. The slot is then `mmcblk2` in Linux and `mmc2` in U-Boot.
 
 ## Boot firmware versions
 
