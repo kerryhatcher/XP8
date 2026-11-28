@@ -1,9 +1,8 @@
 # Connectors and accessories
 
-The XP8800 exposes four external interfaces: a **USB-C** port, a threaded side
-**SecureAudio** port, a top **SPI** connector, and the rear **XPand**
-pogo-pin accessory interface. The side, top, and PTT protocol details are only
-partly reverse-engineered.
+The XP8800 has four external interfaces: a **USB-C** port, a threaded side **SecureAudio** port, a top **SPI** connector, and the rear **XPand** pogo-pin accessory interface.
+
+We know only some details of the side protocol, the top protocol, and the push-to-talk (PTT) protocol.
 
 ## USB-C
 
@@ -13,11 +12,11 @@ partly reverse-engineered.
 | PHY | QUSB2 high-speed PHY at `c012000` | Unit |
 | DisplayPort orientation pin | TLMM 58 (`mdss_dp_usbplug_cc`) | Stock |
 | Power Delivery | PM660 `qpnp-pdphy` | Stock |
-| Vendor `sonim_cptt` | "SONIM USB-C PTT" kernel module; protocol unknown | Stock |
+| Vendor `sonim_cptt` | "SONIM USB-C PTT" kernel module. The protocol is not known | Stock |
 
-USB networking (RNDIS/NCM) and SSH work under mainline. Note the **attached-bind
-reset**: binding the USB gadget while a host is attached can reset the phone.
-See [Mainline Linux](mainline-linux.md).
+USB networking (RNDIS/NCM) and SSH operate in mainline.
+
+If you bind the USB gadget while a host is connected, the phone can reset (the **attached-bind reset**). Refer to [Mainline Linux](mainline-linux.md).
 
 ## Side connector (SecureAudio)
 
@@ -26,12 +25,10 @@ See [Mainline Linux](mainline-linux.md).
 | UART | `c170000` (BLSP1 UART2) | Stock |
 | TX / RX | TLMM 4 / TLMM 5 | Stock |
 | Power enable | TLMM 61 | Stock |
-| Stock behaviour | Pins are switched between GPIO and UART states; registers a PTT button and an "xpand port" via the codec driver | Stock |
+| Stock behavior | The software switches the pins between GPIO and UART states. It registers a PTT button and an "xpand port" through the codec driver | Stock |
 | Stock symbols | `side_con_register_ptt_btn`, `side_con_register_xpand_port`, `tavil_side_con_parse_dt` | Stock |
 
-The side port combines power, serial, GPIO, and audio for remote speaker
-microphones (RSMs) and wired PTT accessories. Its **pinout and protocol are
-not yet mapped**.
+The side port combines power, serial, GPIO, and audio for remote speaker microphones (RSMs) and wired PTT accessories. Nobody has mapped its **pinout and protocol**.
 
 ## Top connector
 
@@ -39,20 +36,17 @@ not yet mapped**.
 |---|---|---|
 | Bus | SPI8 at `c1b8000` | Stock |
 | Pins | TLMM 28–31 | Stock |
-| Speed | ~1 MHz | Stock |
+| Speed | About 1 MHz | Stock |
 | Kernel binding | `spidev` (`rohm,dh2228fv`) | Stock |
-| Power enable | TLMM 74 (the stock `top_con_pwr_en` state ties SPI8 to this pin) | Stock |
+| Power enable | TLMM 74 (the stock `top_con_pwr_en` state connects SPI8 to this pin) | Stock |
 
-The top connector is exposed as `spidev` under stock. Its **purpose and pinout
-are unknown**.
+The top connector is a `spidev` in stock. Its **purpose and pinout are not known**.
 
 ## Rear XPand interface
 
-The XPand port is Sonim's proprietary pogo-pin backpack interface on the back of
-the phone; the side **SecureAudio** port is the threaded accessory connector.
-Neither has a public pinout. The stock software's `xpand_port` and
-`ptt-headphones` mixer paths suggest they carry power, serial/SPI/GPIO, and
-audio to accessories such as RSMs.
+The XPand port is the proprietary pogo-pin backpack interface of Sonim on the back of the phone. The side **SecureAudio** port is the threaded accessory connector. The two ports have no public pinout.
+
+The `xpand_port` and `ptt-headphones` mixer paths of the stock software are possible signs of the function of the ports. It is possible that they give power, serial/SPI/GPIO, and audio to accessories such as RSMs.
 
 ## Interface map
 
@@ -73,10 +67,10 @@ flowchart TB
 
 ## Open items
 
-- Side-connector pinout and protocol; audio routing through the codec.
-- Top-connector pinout and purpose.
-- USB-C PTT (`sonim_cptt`) protocol.
-- XPand electrical and mechanical interface.
+- Pinout and protocol of the side connector, and the audio routing through the codec.
+- Pinout and purpose of the top connector.
+- Protocol of USB-C PTT (`sonim_cptt`).
+- Electrical and mechanical interface of XPand.
 
 ## Related pages
 
