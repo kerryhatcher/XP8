@@ -20,7 +20,15 @@ export const REPO_URL = 'https://github.com/kerryhatcher/XP8';
 export const REPO_BRANCH = 'main';
 
 /** Root files that are not documentation pages. */
-const EXCLUDED = new Set(['LICENSE.md', 'CHANGELOG.md', 'AGENTS.md', 'CLAUDE.md']);
+const EXCLUDED = new Set([
+  'LICENSE.md',
+  'LICENSE-DOCS.md',
+  'CHANGELOG.md',
+  'CONTRIBUTING.md',
+  'CODE_OF_CONDUCT.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+]);
 
 export interface DocFile {
   /** Original file name at the repo root, e.g. `display.md`. */
