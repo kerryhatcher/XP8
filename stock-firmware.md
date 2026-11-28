@@ -2,7 +2,7 @@
 
 No public GPL kernel source exists for the XP8800. Thus, the **stock firmware is the primary reference** for facts about the hardware. A full EDL dump has all the necessary data. With it, you can extract the device tree, the kernel configuration, the vendor userspace, and the proprietary firmware blobs.
 
-> WARNING: KEEP THE EXTRACTED VENDOR TREE AND FIRMWARE BLOBS **PRIVATE**. THEY CONTAIN DATA FOR EACH UNIT AND SONIM-PROPRIETARY CODE THAT HAS NO REDISTRIBUTION LICENCE.
+> WARNING: KEEP THE EXTRACTED VENDOR TREE AND FIRMWARE BLOBS **PRIVATE**. THEY CONTAIN DATA FOR EACH UNIT AND SONIM-PROPRIETARY CODE THAT HAS NO REDISTRIBUTION LICENSE.
 
 ## What to extract
 
