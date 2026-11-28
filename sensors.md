@@ -1,25 +1,24 @@
 # Sensors
 
-The XP8800's motion, environmental, and proximity sensors are **not** on the
-application processor's I²C/SPI buses. They hang off the **ADSP sensor core
-(SSC)**, which means a Linux IIO driver on the application processor cannot reach
-them unless those buses are re-homed. Identities come from
-`/vendor/etc/sensors/sensor_def_sonim.conf` and driver UUIDs found in the ADSP
-image (**Stock**).
+The movement, environmental, and proximity sensors are **not** on the I²C/SPI buses of the application processor. They are on the **ADSP sensor core (SSC)**.
+
+Thus a Linux IIO driver on the application processor cannot connect to them, unless you move those buses to the application processor.
+
+The sensor identities come from `/vendor/etc/sensors/sensor_def_sonim.conf` and from the driver UUIDs in the ADSP image (**Stock**).
 
 ## Sensor inventory
 
 | Sensor | Part | Bus | Interrupt | Confidence |
 |---|---|---|---|---|
-| Accelerometer + gyroscope (IMU) | ST LSM6DS3 **or** Bosch BMI160 (config names both) | SSC SPI, CS 0 | SSC GPIO 68 | Stock |
+| Accelerometer + gyroscope (IMU) | ST LSM6DS3 **or** Bosch BMI160 (config file names the two) | SSC SPI, CS 0 | SSC GPIO 68 | Stock |
 | Magnetometer | AKM AK09915 | SSC SPI, CS 1 | SSC GPIO 70 | Stock |
 | Proximity + ambient light | Sensortek STK3420 | SSC I²C bus 3, `0x58`, 2.8 V | SSC GPIO 71 | Stock |
 | Barometer | ST LPS22HB | SSC I²C bus 3, `0x5C` | SSC GPIO 73 | Stock |
 | Hall switch | Generic hall-effect | SSC GPIO (`hall_int_n`) | — | Stock |
 
-Which IMU is actually fitted (LSM6DS3 vs BMI160) is still open; the config
-comment names both and the ADSP image contains `lsm6ds3`, `lsm6dsm`, and
-`bmi160` strings. Reading `WHO_AM_I` during bring-up would settle it.
+It is not known which IMU the unit has (LSM6DS3 or BMI160). The config comment names the two IMUs. The ADSP image contains the strings `lsm6ds3`, `lsm6dsm`, and `bmi160`.
+
+A read of `WHO_AM_I` during bring-up shows which IMU the unit has.
 
 ## Stock axis map
 
@@ -46,17 +45,14 @@ flowchart TB
 
 ## Reaching the sensors from Linux
 
-Because the parts sit behind the ADSP, a mainline stack needs a userspace
-bridge rather than a plain IIO driver. The usual approach on SDM660-class
-devices is:
+The parts are behind the ADSP. Thus a mainline stack needs a userspace bridge, and a plain IIO driver is not sufficient. The usual method on SDM660-class devices uses:
 
 - `hexagonrpcd` (ADSP RPC daemon)
 - `libssc` (sensor core client library)
-- `iio-sensor-proxy` (exposes sensors to the desktop/UI)
+- `iio-sensor-proxy` (gives the sensors to the desktop and the UI)
 - the sensor registry files from the stock firmware
 
-These are distribution packages, not upstream kernel drivers, and they depend on
-the ADSP being up.
+These are distribution packages, not upstream kernel drivers. They operate only when the ADSP operates.
 
 ## Related pages
 
