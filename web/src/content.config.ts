@@ -3,7 +3,7 @@ import type { Loader } from 'astro/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { editUrl, loadDocs, plainText, toSiteMarkdown } from './lib/docs';
+import { editUrl, isIndex, loadDocs, plainText, toSiteMarkdown } from './lib/docs';
 
 /**
  * Loads the Markdown files from the repository root (not src/content/docs) so
@@ -26,6 +26,10 @@ function rootMarkdownLoader(): Loader {
               description: doc.description ? capitalize(plainText(doc.description)) : undefined,
               editUrl: editUrl(doc),
               sidebar: { label: doc.label },
+              // The home page's title is already the site title; give it an
+              // explicit <title> so Starlight does not append "| <site title>"
+              // and duplicate it.
+              ...(isIndex(doc) ? { head: [{ tag: 'title', content: doc.title }] } : {}),
             },
           });
           store.set({
