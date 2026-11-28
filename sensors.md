@@ -2,7 +2,7 @@
 
 The movement, environmental, and proximity sensors are **not** on the I²C/SPI buses of the application processor. They are on the **ADSP sensor core (SSC)**.
 
-Thus a Linux IIO driver on the application processor cannot connect to them, unless you move those buses to the application processor.
+A Linux IIO driver on the application processor cannot connect to them, unless you move those buses to the application processor.
 
 The sensor identities come from `/vendor/etc/sensors/sensor_def_sonim.conf` and from the driver UUIDs in the ADSP image (**Stock**).
 
@@ -45,7 +45,7 @@ flowchart TB
 
 ## Reaching the sensors from Linux
 
-The parts are behind the ADSP. Thus a mainline stack needs a userspace bridge, and a plain IIO driver is not sufficient. The usual method on SDM660-class devices uses:
+The parts are behind the ADSP, so a mainline stack needs a userspace bridge, and a plain IIO driver is not sufficient. The usual method on SDM660-class devices uses:
 
 - `hexagonrpcd` (ADSP RPC daemon)
 - `libssc` (sensor core client library)
