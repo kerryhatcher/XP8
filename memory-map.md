@@ -1,24 +1,21 @@
 # Memory map
 
-The stock firmware expects a set of **fixed DRAM reservations** for firmware
-that runs on the modem, ADSP, WLAN, and video processors, plus the boot
-loader's splash framebuffer. A custom device tree must reproduce these or the
-relevant processor will read or write the wrong memory.
+The stock firmware needs a set of **fixed DRAM reservations**. These are for the firmware that operates on the modem, ADSP, WLAN, and video processors. One more reservation is for the framebuffer that the boot loader uses for the splash screen. A custom device tree must have the same reservations. If it does not, the applicable processor reads or writes incorrect memory.
 
 ## Fixed reservations
 
 | Region | Address | Size | Purpose |
 |---|---|---|---|
-| WLAN guard | `0x85600000` | 1 MiB | Guard around the WLAN MSA |
+| WLAN guard | `0x85600000` | 1 MiB | Guard region around the WLAN MSA |
 | WLAN MSA | `0x85700000` | 1 MiB | WLAN memory-sharing area |
 | `rmtfs` | `0x85e00000` | 2 MiB | Shared memory for the `rmtfs` QMI service |
 | Modem | `0x8ac00000` | 126 MiB | Modem Hexagon firmware/memory |
 | ADSP | `0x92a00000` | 30 MiB | ADSP (audio/sensor) Hexagon memory |
 | MBA | `0x94800000` | 2 MiB | Modem boot authenticator |
-| Splash framebuffer | `0x9d400000` | `0x023ff000` (~36 MiB) | Boot-loader initialized 1080p framebuffer, `no-map` |
+| Splash framebuffer | `0x9d400000` | `0x023ff000` (~36 MiB) | 1080p framebuffer that the boot loader sets up, `no-map` |
 | Venus | Dynamic | 8 MiB | Video decoder pool |
 
-All fixed reservations sit between `0x85600000` and `0x9f800000`.
+All fixed reservations are between `0x85600000` and `0x9f800000`.
 
 ## DRAM banks
 
@@ -27,18 +24,11 @@ All fixed reservations sit between `0x85600000` and `0x9f800000`.
 | 0 | `0x80000000` | 2 GiB |
 | 1 | `0x100000000` | ~2 GiB (`0x7e4c0000`) |
 
-High-memory (bank 1) is where a boot loader typically allocates kernel,
-ramdisk, and device-tree buffers. For example, U-Boot on this class of device
-commonly loads the kernel around `0x174a00000`, the ramdisk around
-`0x16ca00000`, and the FDT around `0x161000000`.
+High memory (bank 1) is usually where a boot loader puts the kernel, ramdisk, and device-tree buffers. For example, U-Boot on this class of device usually loads the kernel near `0x174a00000`. It loads the ramdisk near `0x16ca00000` and the FDT near `0x161000000`.
 
 ## GPU zap-shader region
 
-The stock `a508_zap` loader node does **not** declare a fixed memory region —
-stock allocates it dynamically. A common workaround is to reserve ~56 KiB for
-the zap shader. On the reference unit, `0xfe49c000` (56 KiB) is ordinary RAM,
-outside every fixed stock reservation, and larger than the zap image's single
-5,204-byte loadable segment. TrustZone accepts the image placed there.
+The stock `a508_zap` loader node does **not** have a fixed memory region. The stock firmware gives it memory dynamically. A usual workaround is to reserve ~56 KiB for the zap shader. On the reference unit, `0xfe49c000` (56 KiB) is ordinary RAM. It is not in a fixed stock reservation. It is larger than the single 5,204-byte loadable segment of the zap image. TrustZone accepts the image in that region.
 
 ## Layout
 
@@ -67,13 +57,9 @@ flowchart TB
 
 ## Why this matters for porting
 
-- The `rmtfs`, modem, ADSP, and MBA regions must match the stock values exactly,
-  because the Hypervisor/TrustZone firmware and the DSPs are told about them
-  out-of-band. Get them wrong and firmware will corrupt unrelated memory.
-- The splash framebuffer is handed to Linux by the boot loader. `simpledrm` can
-  drive it for early console output before the native display controller is up.
-- The zap-shader reservation is only needed once the Adreno GPU is enabled;
-  without it the GPU cannot leave TrustZone secure mode.
+- The `rmtfs`, modem, ADSP, and MBA regions must be the same as the stock values. The Hypervisor and TrustZone firmware and the DSPs get these values from another source. If the values are incorrect, the firmware corrupts other memory.
+- The boot loader gives the splash framebuffer to Linux. `simpledrm` can operate it for console output before the native display controller operates.
+- The zap-shader reservation is necessary only when you start the Adreno GPU. Without it, the GPU cannot go out of TrustZone secure mode.
 
 ## Related pages
 
