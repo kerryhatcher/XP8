@@ -1,9 +1,8 @@
 # NFC
 
-The XP8800 has an **NXP NCI 1.0** NFC controller on I²C with a dedicated
-secure-element (eSE) power line. It answers the standard NCI reset and init
-sequence, so mainline's `nxp-nci` I²C driver is a realistic path — no tag has
-been read yet, and the clock-request line is not fully described.
+The XP8800 has an **NXP NCI 1.0** NFC controller on I²C. It has a dedicated secure-element (eSE) power line.
+
+The controller operates with the standard NCI reset and init sequence. Thus the mainline `nxp-nci` I²C driver is a realistic path. Nobody has read a tag. The clock-request line is not fully described.
 
 ## Controller summary
 
@@ -11,7 +10,7 @@ been read yet, and the clock-request line is not fully described.
 |---|---|---|
 | Controller | NXP NCI 1.0 controller | Unit |
 | Manufacturer ID | `0x04` (NXP) | Unit |
-| Hardware version | `0x51` (believed **NQ330** in Qualcomm's driver) | Unit |
+| Hardware version | `0x51` (the Qualcomm driver possibly names it **NQ330**) | Unit |
 | ROM version | `0x11` | Unit |
 | Firmware version | 1.29 (`0x01`, `0x1d`) | Unit |
 | Bus | I²C `c1b6000` (TLMM 22 / 23), address `0x28` | Unit |
@@ -30,13 +29,10 @@ been read yet, and the clock-request line is not fully described.
 
 ## Power-up sequence
 
-- The controller needs a **low-then-high pulse on VEN (TLMM 42)** before it
-  answers.
-- The firmware-download pin (TLMM 45) is held **low**.
-- It does **not** acknowledge plain reads when it has no data pending; the IRQ
-  line (TLMM 43) signals data availability.
-- Under mainline `nxp-nci` the controller powers up through the kernel NFC
-  interface (NCI reset and init).
+- Send a **low-then-high pulse on VEN (TLMM 42)** before the controller operates.
+- Hold the firmware-download pin (TLMM 45) **low**.
+- When the controller has no data, it does **not** send an ACK for plain reads. The IRQ line (TLMM 43) shows that data is available.
+- In mainline `nxp-nci`, the controller starts through the kernel NFC interface (NCI reset and init).
 
 ## Signal path
 
@@ -52,15 +48,13 @@ flowchart LR
 
 ## Secure element
 
-The controller has an eSE power line (TLMM 48), and the stock image ships an
-`eseservice` trusted app. That makes the NFC subsystem a route to a
-TrustZone-backed secure element, though no code has exercised it.
+The controller has an eSE power line (TLMM 48). The stock image contains an `eseservice` trusted app. Thus the NFC subsystem is a route to a secure element on TrustZone. No code has used it.
 
 ## Regulatory note
 
-The XP8800 is filed under FCC IDs `WYPPG4032` and `WYPPC4000`. Both list a
-13.56 MHz Part 15C transmitter, consistent with NFC. Schematics, block diagram,
-and BOM are confidential.
+The XP8800 has the FCC IDs `WYPPG4032` and `WYPPC4000`. The two IDs list a 13.56 MHz Part 15C transmitter. This agrees with NFC.
+
+The schematics, the block diagram, and the bill of materials (BOM) are confidential.
 
 ## Related pages
 
