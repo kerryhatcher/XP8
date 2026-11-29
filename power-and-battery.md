@@ -41,7 +41,7 @@ The pack has an ID resistor. The phone uses the ID resistor to select the correc
 | Drive | 2.3 V maximum, 800 mA limit, 4,255 µs period (about 235 Hz), square wave |
 | Mainline | No PM660 entry in `pm8xxx-vibrator`. A fork SPMI haptics driver operates on the unit |
 
-Nobody has confirmed by feel that the LRA vibrates. The driver starts the effects and the PMIC shows a busy status.
+Mechanical vibration is verified by the on-board IMU: two 2.5 s rumble commands raised three-axis acceleration variation to 0.389 m/s² (quiet baseline 0.017–0.030 m/s²). Subjective feel has not been recorded.
 
 ## LEDs, flash, and backlight
 
@@ -51,9 +51,9 @@ Nobody has confirmed by feel that the LRA vibrates. The driver starts the effect
 | WLED backlight | `0xd800` |
 | Flash and torch channels (×3) | `0xd300` |
 
-**Verified on hardware:** torch channel 1 turns on the rear LED. The RGB LED maps as channel 1 = blue, 2 = green, 3 = red.
+**Verified on hardware:** torch channel 1 turns on the rear LED, and two 100 mA, 200 ms timed flash strobes on channel 1 produced verified optical pulses. Channels 2 and 3 accepted identical commands with no visible synchronized light pulse. The RGB LED maps as channel 1 = blue, 2 = green, 3 = red.
 
-Nobody has tested channels 2–3 and the strobe. Upstream, `qcom-wled`, `leds-qcom-flash`, and `leds-qcom-lpg` control the RGB, WLED, and flash functions.
+Upstream, `qcom-wled`, `leds-qcom-flash`, and `leds-qcom-lpg` control the RGB, WLED, and flash functions.
 
 ## Power tree
 
@@ -79,13 +79,14 @@ These results come from the reference unit:
 - The battery ID reads about 100 kΩ. This agrees with the stock profile.
 - Discharge test with a load: the battery goes from 100 % to 88 % in about 40 minutes at 0.78–0.80 A.
 - Charging from a USB data port operates at the port limit. The input is about 474 mA and +350 mA goes into the battery, with the display off.
-- Suspend-to-idle operates and wakes on an RTC alarm. The unit did **not** get to the deep SoC low-power states.
+- Suspend-to-idle operates and wakes on an RTC alarm. On a separate PSCI OS-initiated (OSI) test tree, both CPU clusters requested L2 retention in one RTC suspend cycle, though deep SoC low-power states were not entered.
+- Passive thermal cooling operates via `cpuidle_cooling` idle injection mapped to the 70 °C thermal trips (critical shutdown remains 110 °C).
 
 Open items:
 
 1. Charge at full current from a wall charger and from the pogo pins.
-2. **No CPU frequency scaling.** The mainline baseline has no SDM630 driver, so nothing can use the thermal passive trips that are below the 110 °C critical shutdown. Idle-injection cooling can replace throttling, but it does not give the power saving.
-3. Deep sleep (find what keeps the SoC awake).
+2. **CPU frequency scaling (DVFS).** No SDM630 cpufreq driver is active yet (`qcom-cpr3` fused voltage corners are verified on hardware; full OSM attachment is open). Idle-injection cooling handles passive thermal limits in the meantime.
+3. Deep sleep (find what keeps the SoC from entering deep low-power states).
 
 ## Related pages
 

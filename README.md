@@ -40,8 +40,8 @@ gives a confidence label:
 - [Display](display.md): the JDI NT35696 1080×1920 command-mode DSI panel, timings, supplies, and DCS sequences
 - [Touchscreen](touchscreen.md): Parade/Cypress TrueTouch Gen5 on I²C, its protocol, geometry, and power sequence
 - [Buttons and keys](buttons-and-keys.md): all nine physical keys, their sources, polarities, and Linux key codes
-- [Audio](audio.md): WCD934x codec, dual TFA9890 amplifiers, MI2S routing, and accessory audio
-- [Wireless](wireless.md): WCN3990 Wi-Fi/Bluetooth, the SDR660 transceiver, and the modem/Wi-Fi dependency
+- [Audio](audio.md): WCD9341 codec, dual TFA9890 amplifiers, MI2S routing, and accessory audio
+- [Wireless](wireless.md): WCN3990 Wi-Fi/Bluetooth/FM, the SDR660 transceiver, GNSS, and the modem/Wi-Fi dependency
 - [Cameras](cameras.md): OV12A10 rear and OV8856 front sensors, MIPI CSI slots, actuators, and flash
 - [Sensors](sensors.md): the ADSP-attached IMU, magnetometer, proximity/light, barometer, and hall sensors
 - [NFC](nfc.md): the NXP NCI controller, its pins, power-up sequence, and secure-element line

@@ -31,7 +31,7 @@ The panel is a Japan Display Inc. (JDI) module with an **NT35696** controller. I
 
 The stock tree keeps the LAB/IBB bias block off. The panel bias comes from the **LCDB** block.
 
-This is important for mainline bring-up because no upstream LCDB driver exists. A usual workaround is a fixed regulator. It uses the rails that the boot loader turned on.
+This is important for mainline bring-up because no upstream LCDB driver exists. A read-only monitor driver (`qcom-lcdb-regulator`) verified on the reference unit that PM660L LCDB registers report enabled (`0xec46 = 0x80`) with both `vsp` and `vsn` programmed to 5.4 V (`0xec71 = 0x13`, `0xec81 = 0x13`), and tracks panel consumer votes across blank and wake. Initial rail enable still comes from boot firmware, so a cold panel start without bootloader help remains unproven.
 
 ## Signal path
 

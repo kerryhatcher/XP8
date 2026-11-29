@@ -21,12 +21,17 @@ This page lists the known GPIO assignments of the XP8800. Pins are **TLMM** pins
 | 22 | I²C `c1b6000` (NFC), data |
 | 23 | I²C `c1b6000`, clock |
 | 28–31 | SPI8, top connector |
+| 33 | Front camera clock (`MCLK1`) |
 | 35 | Touch power enable |
 | 40 | App switch / Menu key |
 | 42 | NFC enable (VEN) |
 | 43 | NFC IRQ |
 | 45 | NFC firmware download |
+| 46 | Rear camera reset (active low) |
+| 47 | Front camera reset (active low) |
 | 48 | NFC secure-element power |
+| 49 | Front camera standby |
+| 50 | Rear camera autofocus (`CAM_VAF0`) |
 | 53 | Display panel reset |
 | 58 | DisplayPort plug orientation (`mdss_dp_usbplug_cc`) |
 | 59 | Display panel tearing effect (TE) |
@@ -52,6 +57,13 @@ This page lists the known GPIO assignments of the XP8800. Pins are **TLMM** pins
 | Pin | Function |
 |---|---|
 | PM660L GPIO 7 | Volume-up key |
+
+## LPI GPIOs (ADSP audio pinctrl)
+
+| Pin | Function |
+|---|---|
+| LPI GPIO 4–7 | Tertiary MI2S to TFA9890 speaker amplifiers (clock, word select, data 0, data 1) |
+| LPI GPIO 24 | WCD9341 audio codec reset (active high) |
 
 ## Grouping by function
 

@@ -4,21 +4,19 @@ The movement, environmental, and proximity sensors are **not** on the I²C/SPI b
 
 A Linux IIO driver on the application processor cannot connect to them, unless you move those buses to the application processor.
 
-The sensor identities come from `/vendor/etc/sensors/sensor_def_sonim.conf` and from the driver UUIDs in the ADSP image (**Stock**).
+Live QMI SMGR reads on the reference unit confirmed all four sensor chips (**Unit**). Bus and interrupt wiring come from `/vendor/etc/sensors/sensor_def_sonim.conf` (**Stock**).
 
 ## Sensor inventory
 
 | Sensor | Part | Bus | Interrupt | Confidence |
 |---|---|---|---|---|
-| Accelerometer + gyroscope (IMU) | ST LSM6DS3 **or** Bosch BMI160 (config file names the two) | SSC SPI, CS 0 | SSC GPIO 68 | Stock |
-| Magnetometer | AKM AK09915 | SSC SPI, CS 1 | SSC GPIO 70 | Stock |
-| Proximity + ambient light | Sensortek STK3420 | SSC I²C bus 3, `0x58`, 2.8 V | SSC GPIO 71 | Stock |
-| Barometer | ST LPS22HB | SSC I²C bus 3, `0x5C` | SSC GPIO 73 | Stock |
+| Accelerometer + gyroscope (IMU) | ST LSM6DS3 | SSC SPI, CS 0 | SSC GPIO 68 | Unit |
+| Magnetometer | AKM AK09915 | SSC SPI, CS 1 | SSC GPIO 70 | Unit |
+| Proximity + ambient light | Sensortek STK3420 | SSC I²C bus 3, `0x58`, 2.8 V | SSC GPIO 71 | Unit |
+| Barometer + temperature | ST LPS22HB | SSC I²C bus 3, `0x5C` | SSC GPIO 73 | Unit |
 | Hall switch | Generic hall-effect | SSC GPIO (`hall_int_n`) | — | Stock |
 
-It is not known which IMU the unit has (LSM6DS3 or BMI160). The config comment names the two IMUs. The ADSP image contains the strings `lsm6ds3`, `lsm6dsm`, and `bmi160`.
-
-A read of `WHO_AM_I` during bring-up shows which IMU the unit has.
+Although the stock sensor config file mentions both `LSM6DS3` and `BMI160`, live SMGR enumeration on the reference unit identified the fitted IMU as **ST LSM6DS3**. Periodic SMGR reports are verified for accelerometer, gyroscope, magnetometer, barometer, temperature, ambient light, proximity, and gesture channels. Physical stimulus checks on the gesture, light, and proximity channels remain open.
 
 ## Stock axis map
 
@@ -33,7 +31,7 @@ A read of `WHO_AM_I` during bring-up shows which IMU the unit has.
 ```mermaid
 flowchart TB
   subgraph SSC["ADSP sensor core (SSC)"]
-    IMU["IMU — LSM6DS3/BMI160<br/>SPI CS0 — GPIO 68"]
+    IMU["IMU — ST LSM6DS3<br/>SPI CS0 — GPIO 68"]
     MAG["AK09915 magnetometer<br/>SPI CS1 — GPIO 70"]
     LIGHT["STK3420 prox/light<br/>I2C3 @0x58 — GPIO 71"]
     BARO["LPS22HB barometer<br/>I2C3 @0x5C — GPIO 73"]
@@ -45,14 +43,12 @@ flowchart TB
 
 ## Reaching the sensors from Linux
 
-The parts are behind the ADSP, so a mainline stack needs a userspace bridge, and a plain IIO driver is not sufficient. The usual method on SDM660-class devices uses:
+The parts are behind the ADSP, so a mainline stack needs a userspace bridge rather than a plain IIO driver. The ADSP also requests the unit's sensor calibration registry (`sns.reg`) from the host over QRTR before SMGR sensors operate.
 
-- `hexagonrpcd` (ADSP RPC daemon)
-- `libssc` (sensor core client library)
-- `iio-sensor-proxy` (gives the sensors to the desktop and the UI)
-- the sensor registry files from the stock firmware
+Two userspace approaches exist once the ADSP is running:
 
-These are distribution packages, not upstream kernel drivers. They operate only when the ADSP operates.
+- **Direct QMI/QRTR daemon:** Serve the unit's `sns.reg` calibration registry in RAM over `SNS_REG2` (QRTR service `271:2`) and subscribe to `SNS_SMGR` (service `256` on ADSP) for live sensor reports. This approach is verified on the reference unit without modifying `persist` or `system_a`.
+- **Standard Linux desktop stack:** `hexagonrpcd`, `libssc`, and `iio-sensor-proxy` with the stock sensor registry files.
 
 ## Related pages
 

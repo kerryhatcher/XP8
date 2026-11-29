@@ -30,9 +30,9 @@ The board device tree identifies the platform with `qcom,msid = <0x13e 0>` (318 
 | Storage | 64 GB eMMC + microSDXC | High |
 | Display | 5.0 in, 1080 × 1920 IPS LCD, with glove-touch and wet-touch operation | High |
 | Battery | 4,900 mAh market rating, removable battery (`BAT-04900-01S`), Quick Charge 4 (18 W), bottom pogo pins | High |
-| Rear camera | 12 MP (OmniVision OV12A10) | Stock |
-| Front camera | Market listings show 2 MP or 8 MP. The stock software sets up an 8 MP OmniVision OV8856. | Stock |
-| Wi-Fi / Bluetooth | Qualcomm WCN3990 | Stock |
+| Rear camera | 12 MP (OmniVision OV12A10, live chip ID `0x5612`) | Unit |
+| Front camera | Market listings show 2 MP or 8 MP. The unit has an 8 MP OmniVision OV8856 (live chip ID `0x00885a`). | Unit |
+| Wi-Fi / Bluetooth / FM | Qualcomm WCN3990 (Wi-Fi and Bluetooth 5.0 LE verified on-unit; FM radio from stock) | Unit / Stock |
 | Cellular | Qualcomm SDR660 transceiver, LTE | Stock |
 | NFC | NXP NCI 1.0 controller with a secure element | Unit |
 | Fingerprint | Goodix capacitive sensor (TrustZone controls it) | Stock |

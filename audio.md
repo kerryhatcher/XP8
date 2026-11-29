@@ -1,23 +1,31 @@
 # Audio
 
-The audio path has a Qualcomm **WCD934x "Tavil"** codec on SLIMbus. It also has **two NXP TFA9890** Class-D speaker amplifiers on I²C and on a tertiary MI2S link.
+The audio path has a Qualcomm **WCD9341 "Tavil"** codec on SLIMbus. It also has **two NXP TFA9890** Class-D speaker amplifiers on I²C and on a tertiary MI2S link.
 
 The side **SecureAudio** connector and the rear **XPand** interface use the same path for remote speaker microphones and accessories.
 
-## Codec: WCD934x
+## Codec: WCD9341
 
 | Item | Value | Confidence |
 |---|---|---|
-| Part | Qualcomm WCD934x ("Tavil") | Stock |
-| Bus | SLIMbus | Stock |
+| Part | Qualcomm WCD9341 v1.1 ("Tavil", `slim217,250`) | Unit |
+| Chip ID | Major `0x108`, minor `0x1` | Unit |
+| Bus | SLIMbus `151c0000` (enumerated at `LA: 0xcf`) | Unit |
+| Reset pin | LPI GPIO 24, active high | Unit |
+| Reference clock | `RPM_SMD_LN_BB_CLK2` (9.6 MHz) | Unit |
 | Sound card name | `sdm660-tavil-snd-card` | Stock |
-| Variant | Not known: WCD9340 or WCD9341 | None |
 | Stock driver | Only `SND_SOC_WCD934X` is on. The internal `sdm660-snd-card` is off | Stock |
 | Companion | `wcd-spi-v2` node on SPI. The WSA881x SoundWire amplifier nodes are reference-design leftovers | Stock |
 
 The codec connects to the microphones, the headset, and the voice path.
 
-Mainline has a `wcd934x` driver. The driver can operate only after the ADSP and SLIMbus operate. Its bring-up milestone is after the milestone for the speaker amplifiers.
+Mainline `wcd934x` enumerates the codec on the reference unit after ADSP and SLIMbus start. It reads chip ID `0x108` minor `0x1` (`WCD9341 v1.1`), registers `gpiochip4` (`wcd934x-gpio`) and `snd_soc_wcd934x`, and passes post-autosuspend SLIMbus regmap reads. Reliable bring-up on mainline required:
+
+- active-high sleepable reset GPIO handling on `lpi_tlmm` 24
+- releasing regulator votes on deferred probe
+- restoring `NGD_INT_EN` and `NGD_RX_MSGQ_CFG` when the Qualcomm SLIMbus NGD resumes from runtime suspend
+
+Analog microphone and headset DAI routing remain open.
 
 ## Speaker amplifiers: 2× TFA9890
 
@@ -28,7 +36,7 @@ Mainline has a `wcd934x` driver. The driver can operate only after the ADSP and 
 | Addresses | `0x34` and `0x35` | Unit |
 | Reset | TLMM 12, active high | Unit |
 | Interrupt | TLMM 21 | Stock |
-| Audio feed | Tertiary MI2S | Stock |
+| Audio feed | Tertiary MI2S | Unit |
 | Tuning file | `/vendor/firmware/tfa98xx.cnt`, patch `TFA9890_N1C3_2_1_1` | Stock |
 | Mainline driver | `tfa989x` (`nxp,tfa9890`) | Unit |
 
@@ -43,19 +51,19 @@ The TFA9890 has an on-board DSP for speaker protection. Without the vendor tunin
 ```mermaid
 flowchart LR
   ADSP["ADSP audio"] --> SLIM["SLIMbus"]
-  SLIM --> CODEC["WCD934x Tavil codec"]
+  SLIM --> CODEC["WCD9341 Tavil codec"]
   AP["Application processor"] -->|Tertiary MI2S<br/>LPI GPIO 4-7| AMP["2x TFA9890<br/>I2C c176000 @0x34/0x35"]
   CODEC --> AMP
   AMP --> SPK["Dual front speakers"]
-  BT["WCN3990 SLIMbus slave"] --> CODEC
+  BT["WCN3990 SLIMbus slave (BT/FM)"] --> CODEC
   SIDE["Side SecureAudio / XPand connector"] --> CODEC
 ```
 
-## Accessory and Bluetooth audio
+## Accessory, Bluetooth, and FM audio
 
-- **Bluetooth audio** uses the WCN3990 as a SLIMbus slave.
+- **Bluetooth and FM audio** use the WCN3990 as a SLIMbus slave (`qcom,btfmslim_slave` on `slim@15240000`). Stock `mixer_paths_tavil.xml` defines `play-fm` and `capture-fm` paths for the WCN3990 FM receiver.
 - **Accessory audio** defines `ptt-headphones` mixer paths in `mixer_paths_tavil.xml` for the side connector. The WSA881x nodes are reference-design leftovers.
-- **Modem voice-call routing** (modem DSP → SLIMbus → WCD934x → speaker/mic) uses a different ALSA UCM configuration that is not simple. It is not part of basic audio bring-up.
+- **Modem voice-call routing** (modem DSP → SLIMbus → WCD9341 → speaker/mic) uses a different ALSA UCM configuration that is not simple. It is not part of basic audio bring-up.
 
 ## Related pages
 

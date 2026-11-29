@@ -61,7 +61,10 @@ probe program. On a mainline Linux boot:
   touch controller).
 
 Results from this method on the XP8800: TFA9890 revision `0x0080`, the Cypress
-HID descriptor and system information, and the NXP NCI hardware version `0x51`.
+HID descriptor and system information, NXP NCI hardware version `0x51`, WCD9341
+v1.1 chip ID (`0x108` minor `0x1`), rear `OV12A10` (`0x5612`), front `OV8856`
+(`0x00885a`), and live ADSP SMGR identification of `LSM6DS3`, `AK09915`,
+`LPS22HB`, and `STK3420`.
 
 A read-only sysfs/procfs collector can capture SoC/PMIC IDs, storage CID,
 regulators, GPIO state, and deferred probes without touching `/dev/mem` or
@@ -132,7 +135,10 @@ Some register blocks (for example the aggre2 SMMU) are partly protected by the
 hypervisor or TrustZone. **Reading one bad register can hang the phone.** Read
 **one register per boot**, from a RAM boot with a one-shot entry, so a hang
 costs only a power press. On the aggre2 SMMU, offsets `0x00`, `0x04`, `0x20`,
-`0x24`, `0x800`, `0xc00` read safely; `0x10` hangs the device.
+`0x24`, `0x48` (`sGFSR`), `0x800`, `0xc00`, `GR1_CBAR0` (`0x1000`), `CB0`, and
+`CB1` read safely; `0x10` and protected upper context banks (such as `CB10`)
+hang the device. Clamping 11-bank instances to `CB0`/`CB1` resolves mainline
+`arm-smmu` probe.
 
 ## 9. Generating and fixing drivers
 
