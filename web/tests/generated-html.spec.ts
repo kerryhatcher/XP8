@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 
 for (const width of [390, 1280]) {
   test(`search and responsive contents remain accessible at ${width}px`, async ({ page }) => {
+    // Opening search must work even if the browser never gets an idle callback.
+    await page.addInitScript(() => { window.requestIdleCallback = () => 0; });
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/XP8/boot-chain/');
     const open = page.getByRole('button', { name: 'Search', exact: true });
