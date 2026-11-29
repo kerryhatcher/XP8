@@ -1,0 +1,34 @@
+diff --git a/dist/index.js b/dist/index.js
+index 25d9135378665f29bb2c09a0c08cea3e155305fd..196580981535e24af632dba30b28e4378653b355 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -864,11 +864,11 @@ function renderLineToAst({
+       throw new Error(`Plugin "${pluginName}" failed to render a gutter element. Error message: ${msg}`, { cause: error });
+     }
+   });
+-  let lineNode = h(`div.${codeLineClass}`);
++  let lineNode = h(`span.${codeLineClass}`);
+   if (renderedGutterElements.length) {
+-    lineNode.children.push(h("div.gutter", renderedGutterElements));
++    lineNode.children.push(h("span.gutter", renderedGutterElements));
+   }
+-  lineNode.children.push(h("div.code", partNodes.length > 0 ? partNodes : h(null, "\n")));
++  lineNode.children.push(h("span.code", partNodes.length > 0 ? partNodes : h(null, "\n")));
+   annotations.forEach((annotation) => {
+     if (annotation.inlineRange)
+       return;
+@@ -896,11 +896,11 @@ function getRenderEmptyLineFn(context) {
+         throw new Error(`Plugin "${pluginName}" failed to render a gutter element placeholder. Error message: ${msg}`, { cause: error });
+       }
+     });
+-    const lineAst = h(`div.${codeLineClass}`);
+-    const gutterWrapper = renderedGutterElements.length ? h("div.gutter", renderedGutterElements) : void 0;
++    const lineAst = h(`span.${codeLineClass}`);
++    const gutterWrapper = renderedGutterElements.length ? h("span.gutter", renderedGutterElements) : void 0;
+     if (gutterWrapper)
+       lineAst.children.push(gutterWrapper);
+-    const codeWrapper = h("div.code");
++    const codeWrapper = h("span.code");
+     lineAst.children.push(codeWrapper);
+     return {
+       lineAst,

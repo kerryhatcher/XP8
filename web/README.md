@@ -69,3 +69,21 @@ SITE_URL=https://docs.example.com BASE_PATH=/ bun run build
 
 The website code under `web/` is MIT licensed. The Markdown documentation it
 renders is CC BY-SA 4.0. See the repository root `LICENSE` and `LICENSE-DOCS`.
+
+## Generated HTML validation
+
+Run the checks with Bun:
+
+```sh
+cd web
+bun install --frozen-lockfile
+bun run check
+bunx playwright install chromium
+bun run test
+```
+
+`validate:html` checks every built HTML page, including the 404 page, without a legacy baseline. The configuration enforces valid HTML IDs (nonempty, no whitespace) while preserving `_top` and existing numbered heading anchors. It disables presentation preferences such as quote style and self-closing void tags rather than treating them as markup defects.
+
+Committed Bun patches adapt Starlight 0.43.2 and Expressive Code 0.44.4 output: action buttons have explicit types, copy controls have accessible labels and valid span children, and code lines use phrasing elements while preserving grid styling. The expandable contents menu has a distinct accessible name from the desktop TOC. The search input receives focus even when its deferred UI finishes loading after the dialog opens. Frozen installs apply the patches automatically; review them when upgrading these packages.
+
+Browser tests check keyboard search at mobile/desktop widths, visible TOC navigation, preserved top anchors, code layout, and exact multiline clipboard output. The PR workflow runs these checks, and the Pages build validates HTML before publishing.

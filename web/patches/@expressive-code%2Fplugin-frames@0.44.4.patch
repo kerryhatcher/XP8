@@ -1,0 +1,46 @@
+diff --git a/dist/index.js b/dist/index.js
+index 2892b7f58543097bbd794e69b68e1c851d6a0faa..f2a8af0a534f81a197de4dde6effb2d335138a98 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -233,7 +233,7 @@ function getFramesBaseStyles({ cssVar }, options) {
+ 			background: var(--code-background);
+ 			opacity: 0.75;
+ 
+-			div {
++			span {
+ 				position: absolute;
+ 				inset: 0;
+ 				border-radius: inherit;
+@@ -276,7 +276,7 @@ function getFramesBaseStyles({ cssVar }, options) {
+ 			*/
+ 			&:hover, &:focus:focus-visible {
+ 				opacity: 1;
+-				div {
++				span {
+ 					opacity: ${cssVar("frames.inlineButtonBackgroundHoverOrFocusOpacity")};
+ 				}
+ 			}
+@@ -284,7 +284,7 @@ function getFramesBaseStyles({ cssVar }, options) {
+ 			/* On press, set active background opacity */
+ 			&:active {
+ 				opacity: 1;
+-				div {
++				span {
+ 					opacity: ${cssVar("frames.inlineButtonBackgroundActiveOpacity")};
+ 				}
+ 			}
+@@ -577,11 +577,13 @@ function pluginFrames(options = {}) {
+               h(
+                 "button",
+                 {
++                  type: "button",
++                  "aria-label": texts.copyButtonTooltip,
+                   title: texts.copyButtonTooltip,
+                   "data-copied": texts.copyButtonCopied,
+                   "data-code": codeToCopy
+                 },
+-                [h("div")]
++                [h("span")]
+               )
+             ])
+           );
