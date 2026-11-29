@@ -92,7 +92,7 @@ Browser tests check keyboard search at mobile/desktop widths, visible TOC naviga
 
 Install Java 21 or newer to run `bun run validate:nu`. The pinned `vnu-jar`
 package is project-local; CI installs Java before checking every generated page.
-`bun test` runs both HTML validators and browser checks. Nu has no baseline or
+`bun run test` runs both HTML validators and browser checks. Nu has no baseline or
 error exclusions here.
 
 The dependency patches also wrap sidebar scripts in hidden, aria-hidden spans
