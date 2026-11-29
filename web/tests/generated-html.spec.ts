@@ -34,3 +34,29 @@ test('code lines preserve layout and copy their exact multiline content', async 
   await page.keyboard.press('Enter');
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`syntax colors and hidden sidebar scripts remain correct in ${theme} mode`, async ({ page }) => {
+    await page.goto('/XP8/fastboot/');
+    await page.locator('html').evaluate((html, theme) => { html.dataset.theme = theme; }, theme);
+    const token = page.locator('.ec-line span[style^="--ec-"]').first();
+    await expect(token).toBeVisible();
+    const colors = await token.evaluate((node, theme) => {
+      const style = getComputedStyle(node);
+      const root = node.closest('.expressive-code');
+      if (!root) throw new Error('Syntax token is outside its code block');
+      const probe = document.createElement('span');
+      // Starlight lists its dark syntax theme first, then its light theme.
+      probe.style.color = style.getPropertyValue(theme === 'dark' ? '--ec-0' : '--ec-1');
+      root.append(probe);
+      const expected = getComputedStyle(probe).color;
+      probe.remove();
+      return { actual: style.color, expected };
+    }, theme);
+    expect(colors.actual).toBe(colors.expected);
+    const scripts = page.locator('sl-sidebar-state-persist > span[hidden][aria-hidden="true"]');
+    await expect(scripts).toHaveCount(2);
+    for (const wrapper of await scripts.all()) await expect(wrapper).toBeHidden();
+    await expect(page.locator('script[aria-hidden]')).toHaveCount(0);
+  });
+}

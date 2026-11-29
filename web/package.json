@@ -13,7 +13,8 @@
     "astro": "astro",
     "validate:html": "bun scripts/validate-html.mjs",
     "test:browser": "playwright test",
-    "test": "bun run build && bun run validate:html && bun run test:browser"
+    "test": "bun run build && bun run validate:html && bun run validate:nu && bun run test:browser",
+    "validate:nu": "bun scripts/validate-nu.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
@@ -26,7 +27,8 @@
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "1.62.0",
     "html-validate": "11.23.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vnu-jar": "26.11.28"
   },
   "patchedDependencies": {
     "@astrojs/starlight@0.43.2": "patches/@astrojs%2Fstarlight@0.43.2.patch",

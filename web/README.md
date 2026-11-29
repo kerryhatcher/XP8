@@ -87,3 +87,17 @@ bun run test
 Committed Bun patches adapt Starlight 0.43.2 and Expressive Code 0.44.4 output: action buttons have explicit types, copy controls have accessible labels and valid span children, and code lines use phrasing elements while preserving grid styling. The expandable contents menu has a distinct accessible name from the desktop TOC. The search input receives focus even when its deferred UI finishes loading after the dialog opens. Frozen installs apply the patches automatically; review them when upgrading these packages.
 
 Browser tests check keyboard search at mobile/desktop widths, visible TOC navigation, preserved top anchors, code layout, and exact multiline clipboard output. The PR workflow runs these checks, and the Pages build validates HTML before publishing.
+
+### Nu conformance checks
+
+Install Java 21 or newer to run `bun run validate:nu`. The pinned `vnu-jar`
+package is project-local; CI installs Java before checking every generated page.
+`bun test` runs both HTML validators and browser checks. Nu has no baseline or
+error exclusions here.
+
+The dependency patches also wrap sidebar scripts in hidden, aria-hidden spans
+(to retain Starlight's Safari/VoiceOver workaround with valid HTML), encode copy
+payloads as JSON instead of DEL-separated text, and name syntax-color properties
+`--ec-0` / `--ec-1` for Nu parser compatibility. Both property declarations and
+CSS references change together; browser tests verify light/dark colors and exact
+multiline clipboard contents.
