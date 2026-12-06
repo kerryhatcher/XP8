@@ -20,7 +20,7 @@ This page lists the known GPIO assignments of the XP8800. Pins are **TLMM** pins
 | 21 | Speaker amplifier IRQ |
 | 22 | I²C `c1b6000` (NFC), data |
 | 23 | I²C `c1b6000`, clock |
-| 28–31 | SPI8, top connector |
+| 28–31 | SPI8, top XPand connector |
 | 33 | Front camera clock (`MCLK1`) |
 | 35 | Touch power enable |
 | 40 | App switch / Menu key |
@@ -40,7 +40,7 @@ This page lists the known GPIO assignments of the XP8800. Pins are **TLMM** pins
 | 66 | Touch reset |
 | 67 | Touch IRQ (falling) |
 | 72 | Fingerprint IRQ |
-| 74 | Top connector power enable |
+| 74 | Top XPand connector power enable |
 | 75 | SOS key |
 | 76 | Push-to-talk (PTT) key |
 | 113 | Camera / programmable key |
@@ -76,7 +76,7 @@ flowchart TB
   end
   subgraph SPI["SPI buses"]
     SPIA["BLSP1_QUP1 — TLMM 0-3 — fingerprint (TEE)"]
-    SPIB["SPI8 — TLMM 28-31 — top connector"]
+    SPIB["SPI8 — TLMM 28-31 — top XPand connector"]
   end
   subgraph UART["UART"]
     UARTA["BLSP1_UART2 — TLMM 4/5 — side connector"]

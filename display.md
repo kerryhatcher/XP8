@@ -90,6 +90,7 @@ When the panel operates natively, the display pipeline of the kernel replaces th
 - The display pipeline uses interconnect bandwidth, RPM power-domain levels, and multimedia SMMU clocks. If the kernel releases these at `sync_state` (usually about 10 s after boot), the panel goes dark. The `simple-framebuffer` node must hold them explicitly.
 - Each blank cycle can cause a `wait_for_idle` timeout in the log from the command-mode encoder. The panel wakes correctly.
 - TLMM 13 (the backlight enable line) possibly supplies the capacitive key backlights. They then come on when the panel comes on.
+- Wayland GLES compositor scanout on `DSI-1` scrambles the panel on unpatched Mesa (verified on 26.3.1) because Freedreno's Adreno 508 `sysmem` path sets bit 28 of `REG_A5XX_RB_CCU_CNTL` (`0x10000000`) during 3D draws, corrupting linear GBM buffers before they reach DPU 3.3.0. Patching `fd5_gmem.c` to clear bit 28 for A508 `sysmem` 3D draws — or forcing tiled rendering with `FD_MESA_DEBUG=gmem` (or falling back to Pixman software scanout) — produces clean output.
 
 ## Related pages
 

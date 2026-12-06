@@ -24,7 +24,7 @@ On this platform, **Wi-Fi operates only with the modem processor**. A Wi-Fi-only
 Both Bluetooth and Wi-Fi operate on mainline Linux on the reference unit:
 
 - **Bluetooth 5.0 LE:** `hci_qca` brings up `hci0` and receives live BLE 5.0 extended advertisements.
-- **Wi-Fi:** With the `aggre2` SMMU context-bank clamp (see below) and the stock board data wrapped as `board-2.bin`, `ath10k_snoc` brings up `wlan0`, scans 2.4 GHz and 5 GHz networks, associates, and obtains an IP address through DHCP.
+- **Wi-Fi:** With the `aggre2` SMMU context-bank clamp (see below) and the stock board data wrapped as `board-2.bin`, `ath10k_snoc` brings up `wlan0`, scans 2.4 GHz and 5 GHz networks, associates with DHCP, and operates in 2.4 GHz WPA AP (hotspot) mode.
 
 ### Wi-Fi board file selection
 
@@ -72,16 +72,18 @@ flowchart LR
 | Transceiver | Qualcomm SDR660 | Stock |
 | Owner | Modem processor | Unit |
 | Modem firmware | `mba.mbn` + `modem.mdt` (+ segments) | Unit |
+| Packet accelerator | IPA v2.6L (`qcom,ipa@14780000`, BAM at `0x14784000`, TX pipe 4 / RX pipe 5) | Unit |
+| IPA SMMU stream IDs | `0x19c0` (AP), `0x19c2` (microcontroller) | Unit |
 | Front-end parts | Not identified. Not necessary for mainline | None |
 
 The modem processor starts in mainline with the `mba.mbn` and `modem.mdt` of this unit.
 
-- **Cellular (LTE):** QMI detects a ready USIM. After a runtime QMI request to switch the modem online, the modem registered on LTE and attached to packet service on the reference unit. An IPv4 bearer request using the default 3GPP profile returned QMI `InvalidOperation` (error 70). The running Linux kernel exposes no cellular network interface because the SDM630 device tree lacks an IPA endpoint and the kernel IPA driver lacks an SDM630 match. Cellular IP data, SMS, and voice calls remain unverified.
+- **Cellular (LTE):** QMI detects a ready USIM. After a runtime QMI request to switch the modem online, it registers on LTE and attaches to packet service. Using the upstream SDM660 IPA2/BAM driver exposes `rmnet_ipa0` / `rmnet_data0`. On this handset, the WDS client must bind embedded IPA endpoint 1 / rmnet mux 1 and start 3GPP profile 1 on the same QRTR socket. With that sequence, IPv4 DNS and HTTPS work on FirstNet LTE for the handset, USB-tethered clients, and WPA Wi-Fi hotspot clients. Voice calls and SMS remain unverified.
 - **GNSS:** The modem exposes QMI LOC automatically after an untethered boot. A bench session reported satellites in view (23 seen, none used). A full position fix remains unverified.
 
 ## The aggre2 SMMU
 
-The bus master of Wi-Fi is behind the **aggre2 SMMU** at `iommu@16c0000` (stream IDs `0x1a00`, `0x1a01`). The boot firmware keeps it on with unmatched streams set to fault:
+The bus masters for both Wi-Fi (`0x1a00`, `0x1a01`) and IPA (`0x19c0`, `0x19c2`) sit behind the **aggre2 SMMU** at `iommu@16c0000`. The boot firmware keeps it on with unmatched streams set to fault:
 
 | Register | Value |
 |---|---|
@@ -93,7 +95,7 @@ The bus master of Wi-Fi is behind the **aggre2 SMMU** at `iommu@16c0000` (stream
 
 Live single-register reads confirmed that `CB0` (`0x16e0000`), `CB1` (`0x16e1000`), `GR1_CBAR0` (`0x16c1000`), and `sGFSR` (`0x16c0048`) are non-secure (`0x00000000`), while reading offset `0x10` (auxiliary control) hangs the device.
 
-Unpatched mainline `qcom_smmu_cfg_probe` only clamped 21-bank SDM660/SDM636 SMMU instances (`21 -> 7`). It left the 11-bank SDM630 `anoc2_smmu` unclamped, so `bypass_cbndx` accessed TrustZone-protected context bank 10 (`0x16ea000`) and hung at probe. Clamping 11-bank instances to **2 context banks (`CB0` and `CB1`)** lets `arm-smmu` probe cleanly and map `18800000.wifi` for `ath10k_snoc`. Stock marks this SMMU `qcom,skip-init` and clocks it from the aggre2 NoC bus clock.
+Unpatched mainline `qcom_smmu_cfg_probe` only clamped 21-bank SDM660/SDM636 SMMU instances (`21 -> 7`). It left the 11-bank SDM630 `anoc2_smmu` unclamped, so `bypass_cbndx` accessed TrustZone-protected context bank 10 (`0x16ea000`) and hung at probe. Clamping 11-bank instances to **2 context banks (`CB0` and `CB1`)** lets `arm-smmu` probe cleanly. To run **Wi-Fi and IPA simultaneously**, both nonsecure banks are needed for translated DMA: configure the SMMU in translation-only mode (skipping the bypass context bank) so Wi-Fi and IPA each receive a separate translated group, and configure both context-fault IRQs as GIC-supported level-high. Stock marks this SMMU `qcom,skip-init` and clocks it from the aggre2 NoC bus clock.
 
 ## Wireless memory reservations
 

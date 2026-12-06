@@ -46,7 +46,7 @@ gives a confidence label:
 - [Sensors](sensors.md): the ADSP-attached IMU, magnetometer, proximity/light, barometer, and hall sensors
 - [NFC](nfc.md): the NXP NCI controller, its pins, power-up sequence, and secure-element line
 - [Power and battery](power-and-battery.md): PM660 charger and fuel gauge, battery profile, USB-PD, haptics, and LEDs
-- [Connectors and accessories](connectors.md): USB-C, the side SecureAudio port, the top SPI connector, and the rear XPand interface
+- [Connectors and accessories](connectors.md): USB-C, the side SecureAudio port, and the top XPand SPI pogo-pin connector
 - [Security](security.md): TrustZone-reserved pins, the Goodix fingerprint sensor, the secure element, and verified boot
 - [Pin map](pin-map.md): TLMM, PM660, and PM660L GPIO assignments
 - [Memory map](memory-map.md): the fixed DRAM reservations that the stock firmware expects

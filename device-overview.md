@@ -33,11 +33,11 @@ The board device tree identifies the platform with `qcom,msid = <0x13e 0>` (318 
 | Rear camera | 12 MP (OmniVision OV12A10, live chip ID `0x5612`) | Unit |
 | Front camera | Market listings show 2 MP or 8 MP. The unit has an 8 MP OmniVision OV8856 (live chip ID `0x00885a`). | Unit |
 | Wi-Fi / Bluetooth / FM | Qualcomm WCN3990 (Wi-Fi and Bluetooth 5.0 LE verified on-unit; FM radio from stock) | Unit / Stock |
-| Cellular | Qualcomm SDR660 transceiver, LTE | Stock |
+| Cellular | Qualcomm SDR660 transceiver, LTE (IPv4 data verified on-unit; calls and SMS open) | Unit / Stock |
 | NFC | NXP NCI 1.0 controller with a secure element | Unit |
 | Fingerprint | Goodix capacitive sensor (TrustZone controls it) | Stock |
 | Ruggedness | IP68 / IP69K, MIL-STD-810G, Class I Division 2 (non-incendive) | High |
-| Expansion | Rear **XPand** pogo-pin accessory interface and side threaded **SecureAudio** port | High |
+| Expansion | Top **XPand** pogo-pin SPI accessory interface and side threaded **SecureAudio** port | High |
 | Launch OS | Android 7.1, then an update to Android 10 | High |
 
 The market rating of the battery is 4,900 mAh (part `BAT-04900-01S`). The stock software profile `2917401_sonim_xp8vk_4950mah` gives a nominal capacity of 4,950 mAh. See [Power and battery](power-and-battery.md).
@@ -47,7 +47,7 @@ The sources give different CPU clock figures. The SDM630 hardware supports per-c
 ## What makes the XP8 unusual
 
 - **Dedicated PTT and SOS keys.** Two of the nine physical keys have the Linux codes `KEY_PROG2` (PTT) and `KEY_PROG1` (SOS). See [Buttons and keys](buttons-and-keys.md).
-- **Three accessory connectors.** The first is a rear pogo-pin **XPand** interface. The second is a side **SecureAudio** port that combines UART, GPIO, power, and audio for remote speaker microphones. The third is a top SPI connector. Only some of the pinouts are known. See [Connectors and accessories](connectors.md).
+- **Dedicated accessory connectors.** The top **XPand** pogo-pin interface exposes SPI8 and switched power for wrap-around expansion modules, while the threaded side **SecureAudio** port combines UART, GPIO, power, and audio for remote speaker microphones. Physical pinouts remain open. See [Connectors and accessories](connectors.md).
 - **No `recovery` partition and no `dtbo` partition.** The stock image uses A/B slots and system-as-root. A recovery tool that must have one of these partitions does not operate correctly. See [Partitions](partitions.md).
 - **The stock kernel does not change.** Linux `4.4.205-perf+` was built on 2022-04-14. **No public GPL kernel source from Sonim exists, as far as this wiki knows.** For a modern kernel, use mainline Linux with a custom device tree. See [Mainline Linux](mainline-linux.md).
 

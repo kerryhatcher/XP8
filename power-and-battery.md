@@ -39,7 +39,7 @@ The pack has an ID resistor. The phone uses the ID resistor to select the correc
 | Actuator | LRA on PM660 |
 | Block | PMIC peripheral `0xc000` |
 | Drive | 2.3 V maximum, 800 mA limit, 4,255 µs period (about 235 Hz), square wave |
-| Mainline | No PM660 entry in `pm8xxx-vibrator`. A fork SPMI haptics driver operates on the unit |
+| Mainline | Upstream `qcom-pmi8998-haptics` (Linux 7.3+); verified on hardware with the 7.2.15 fork SPMI haptics driver |
 
 Mechanical vibration is verified by the on-board IMU: two 2.5 s rumble commands raised three-axis acceleration variation to 0.389 m/s² (quiet baseline 0.017–0.030 m/s²). Subjective feel has not been recorded.
 

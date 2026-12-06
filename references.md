@@ -16,6 +16,8 @@ Examine each downloaded item before you use it.
 
 - FCC ID `WYPPG4032`: <https://fccid.io/WYPPG4032>
 - FCC ID `WYPPC4000`: <https://fccid.io/WYPPC4000>
+- FCC ID `WYPACX04G` (XPand Direct Mode module, photos and mounting manual): <https://fccid.io/WYPACX04G>
+- FCC ID `WYPACX03G` (XPand Direct Mode module, photos and mounting manual): <https://fccid.io/WYPACX03G>
 - FCC OET database (internal photos, RF exhibits): <https://apps.fcc.gov/oetcf/eas/reports/GenericSearch.cfm>
 
 ## Qualcomm tools and protocol

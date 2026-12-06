@@ -2,7 +2,7 @@
 
 The audio path has a Qualcomm **WCD9341 "Tavil"** codec on SLIMbus. It also has **two NXP TFA9890** Class-D speaker amplifiers on I²C and on a tertiary MI2S link.
 
-The side **SecureAudio** connector and the rear **XPand** interface use the same path for remote speaker microphones and accessories.
+The side **SecureAudio** connector (which stock audio mixer paths also reference alongside **XPand**) carries audio for remote speaker microphones and accessories.
 
 ## Codec: WCD9341
 
